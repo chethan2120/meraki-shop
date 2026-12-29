@@ -16,6 +16,7 @@ import { ChatAssistant } from "@/components/layout/ChatAssistant";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { Toasts } from "@/components/layout/Toasts";
 import { CheckoutModal } from "@/components/shop/CheckoutModal";
+import { CartDrawer } from "@/components/shop/CartDrawer";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 
 /**
@@ -93,6 +94,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Suspense fallback={null}><SearchOverlay /></Suspense>
               <ChatAssistant />
               <WhatsAppButton />
+              <CartDrawer />
               <CheckoutModal />
             </SiteChrome>
             <Toasts />

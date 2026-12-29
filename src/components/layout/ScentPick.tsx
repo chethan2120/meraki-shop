@@ -79,6 +79,7 @@ export function ScentPickLink({ pick, product, className }: { pick: ScentPick; p
       className={clsx("group/pick inline-flex items-center gap-2 whitespace-nowrap text-paper", className)}
     >
       <SmartImage
+        loading="eager"
         src={product.image_url}
         alt=""
         sizes="48px"

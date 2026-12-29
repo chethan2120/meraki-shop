@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import clsx from "clsx";
 import { imageExists } from "@/lib/images";
+import { LoadAhead } from "../motion/loadAhead";
 
 // Kept here too for the components that already import them from this file.
 export { imageExists, imageRatio } from "@/lib/images";
@@ -14,13 +15,16 @@ export { imageExists, imageRatio } from "@/lib/images";
  * When the file does not exist yet, the ground stays, with the gold mark at its centre.
  */
 export function SmartImage({
-  src, alt, sizes = "(max-width: 768px) 100vw, 50vw", priority, className, imgClassName, fallback, tone, quality,
+  src, alt, sizes = "(max-width: 768px) 100vw, 50vw", priority, loading, className, imgClassName, fallback, tone, quality,
 }: {
   src: string; alt: string; sizes?: string; priority?: boolean; className?: string; imgClassName?: string;
   fallback?: React.ReactNode; tone?: string; quality?: number;
+  /** "eager" for a photo that is about to be shown but is still covered: a covered photo never counts as on screen, so it would not load. */
+  loading?: "eager" | "lazy";
 }) {
   const exists = imageExists(src);
   const [failed, setFailed] = useState(false);
+  const ahead = useContext(LoadAhead);
   const showImg = exists && !failed;
 
   return (
@@ -41,6 +45,7 @@ export function SmartImage({
           fill
           sizes={sizes}
           priority={priority}
+          loading={priority ? undefined : loading ?? (ahead ? "eager" : undefined)}
           quality={quality}
           onError={() => setFailed(true)}
           className={clsx("img-develop object-cover transition-[transform,filter] duration-[1400ms] ease-[var(--ease-lux)]", imgClassName)}

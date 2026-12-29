@@ -38,6 +38,13 @@ export function ProductGallery({
 
   useEffect(() => setMounted(true), []);
 
+  // the other photos load once the first has had the connection to itself, so each is ready when it is chosen
+  const [warm, setWarm] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setWarm(true), 1500);
+    return () => clearTimeout(t);
+  }, []);
+
   const show = (n: number) => {
     const next = ((n % count) + count) % count;
     if (next === i) return;
@@ -124,6 +131,7 @@ export function ProductGallery({
                     src={src}
                     alt={on ? `${alt}, photo ${n + 1}` : ""}
                     priority={n === 0}
+                    loading={warm ? "eager" : undefined}
                     sizes="(max-width: 1024px) 100vw, 50vw"
                     tone={tone}
                     className="h-full w-full"
@@ -137,7 +145,7 @@ export function ProductGallery({
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); setZoom(true); }}
-            className="absolute right-3 top-3 z-[3] grid h-10 w-10 place-items-center bg-paper/85 text-ink backdrop-blur transition-colors duration-300 hover:bg-paper"
+            className="absolute right-3 top-3 z-[3] grid h-10 w-10 place-items-center bg-paper/90 text-ink transition-colors duration-300 hover:bg-paper"
             aria-label="Zoom photo"
           >
             <ZoomIcon size={17} />

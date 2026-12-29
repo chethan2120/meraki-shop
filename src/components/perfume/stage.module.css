@@ -1,0 +1,266 @@
+/*
+ * The Perfume page's stage: the twelve bottles in one line, and the chosen one opened up.
+ *
+ * Every size is built from one unit, --u (a hundredth of the stage's width, or less when the screen is low), so the
+ * composition holds from a small laptop to a wide monitor. A bottle is 22 × 33 units at full size.
+ * Each bottle has two places, both written by the component: its place in the line (--r…) for wide screens, and
+ * its place on the wheel (--w…) for phones and tablets. Everything that moves is a transform or an opacity, which the
+ * browser moves on its own, without drawing the page again; nothing asks for a layer of its own once it has settled
+ * (no translate3d, and entrances fill "backwards" only), so scrolling past stays light.
+ */
+
+.stage {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+  background:
+    radial-gradient(60% 46% at 50% 104%, rgb(232 220 201 / 0.95), transparent 72%),
+    radial-gradient(46% 60% at 8% 0%, rgb(246 231 209 / 0.85), transparent 70%),
+    radial-gradient(46% 60% at 94% 4%, rgb(243 227 226 / 0.75), transparent 70%),
+    linear-gradient(180deg, #fffdf9 0%, #fbf5ec 58%, #f2e8d9 100%);
+}
+
+/* the chosen perfume's own colour, faded in over the ground */
+.wash { position: absolute; inset: 0; z-index: -1; }
+
+.head { display: grid; padding: 2.5rem var(--gutter) 0; }
+.head > * { grid-area: 1 / 1; }
+.intro { text-align: center; transition: opacity 0.45s var(--ease-lux), transform 0.7s var(--ease-lux), visibility 0s; }
+.stage[data-open] .intro { opacity: 0; transform: translateY(-14px); visibility: hidden; transition-delay: 0s, 0s, 0.45s; }
+
+/* ---------- the bottles ---------- */
+.zone {
+  --u: min(2.62cqh, 2.8cqw);
+  position: relative;
+  height: clamp(300px, 50svh, 520px);
+  container-type: size;
+  touch-action: pan-y;
+}
+.wheel { position: absolute; inset: 0; transform: translateX(var(--drag, 0px)); }
+.wheel[data-free] { transition: transform 0.6s var(--ease-lux); }
+
+.bottle {
+  --x: var(--wx);
+  --y: calc(92cqh - var(--wy) * var(--u));
+  --s: var(--ws);
+  --tilt: 0deg;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: var(--z);
+  opacity: var(--wo);
+  transform: translate(var(--x), var(--y));
+  transition: transform 0.9s var(--ease-lux), opacity 0.5s var(--ease-lux), visibility 0s;
+}
+.bottle[data-far] { display: none; }
+.bottle:focus-visible { outline: none; }
+.bottle:focus-visible .name { outline: 1px solid var(--color-gold); outline-offset: 4px; }
+
+.body {
+  position: absolute;
+  left: calc(var(--u) * -11);
+  bottom: 0;
+  width: calc(var(--u) * 22);
+  height: calc(var(--u) * 33);
+  transform-origin: 50% 100%;
+  transform: translateY(calc(var(--lift, 0) * var(--u) * -1)) rotate(var(--tilt)) scale(calc(var(--s) * var(--grow, 1)));
+  transition: transform 0.9s var(--ease-lux);
+}
+.bob { position: absolute; inset: 0; animation: bob 7s ease-in-out var(--late, 0s) infinite alternate; animation-play-state: paused; }
+.stage[data-live] .bob { animation-play-state: running; }
+.arrive { position: absolute; inset: 0; animation: arrive 0.9s var(--ease-lux) var(--in, 0s) backwards; }
+
+.shadow {
+  position: absolute;
+  left: calc(var(--u) * -11);
+  top: calc(var(--u) * -1.5);
+  width: calc(var(--u) * 22);
+  height: calc(var(--u) * 4);
+  transform: scale(var(--s));
+  transform-origin: 50% 37.5%;
+  background: radial-gradient(50% 50% at 50% 50%, rgb(42 27 20 / 0.34), rgb(42 27 20 / 0.13) 48%, transparent 100%);
+  transition: transform 0.9s var(--ease-lux);
+}
+
+.name { display: none; }
+
+/* neighbours step aside while one perfume is open */
+.stage[data-open] .bottle:not([data-on]) {
+  --x: calc(var(--side) * 74cqw);
+  opacity: 0;
+  visibility: hidden;
+  transition-delay: 0s, 0s, 0.6s;
+}
+
+@keyframes bob { from { transform: translateY(0.35%); } to { transform: translateY(-1.5%); } }
+@keyframes arrive { from { opacity: 0; transform: translateY(7%); } to { opacity: 1; transform: none; } }
+
+/* ---------- the chosen perfume ---------- */
+.title { position: relative; animation: rise 0.7s var(--ease-lux) 0.12s backwards; }
+.heading:focus, .heading:focus-visible { outline: none; }
+.nav { animation: rise 0.6s var(--ease-lux) 0.1s backwards; }
+
+.pin {
+  position: absolute;
+  z-index: 40;
+  left: calc(50% + var(--u) * 3.2);
+  top: calc(92cqh - var(--u) * 29.6);
+  display: flex;
+  align-items: center;
+  animation: appear 0.5s var(--ease-lux) 0.5s backwards;
+}
+.pinDot { width: 9px; height: 9px; border-radius: 99px; background: var(--color-paper); box-shadow: 0 0 0 1px rgb(42 27 20 / 0.55), 0 0 0 5px rgb(251 247 240 / 0.45); flex: none; }
+.pinLine { width: calc(var(--u) * 1.1); height: 1px; background: rgb(42 27 20 / 0.5); flex: none; }
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  padding: 0 1.15rem;
+  border-radius: 99px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: background-color 0.4s var(--ease-lux), transform 0.4s var(--ease-lux);
+}
+.pill:hover { background: var(--color-burgundy); }
+.pill:active { transform: scale(0.96); }
+
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem 1.4rem; padding: 1.75rem var(--gutter) 0; }
+.fact { position: relative; animation: rise 0.6s var(--ease-lux) calc(0.1s + var(--n) * 0.06s) backwards; }
+.factIcon {
+  display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 99px;
+  border: 1px solid rgb(42 27 20 / 0.2); background: rgb(255 255 255 / 0.55); color: var(--color-ink); flex: none;
+}
+.line, .dot { display: none; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- wide screens: one line, everything on one stage ---------- */
+@media (min-width: 1024px) {
+  .stage {
+    /* 135px: the bar above the header, and the header */
+    height: clamp(540px, calc(100svh - 135px), 920px);
+    container-type: size;
+  }
+  .stage > * { --u: min(1cqw, 1.9cqh); }
+  .head { display: contents; }
+  .intro { position: absolute; z-index: 1; inset: calc(var(--u) * 4.4) 0 auto; }
+  .zone { position: absolute; inset: 0; height: auto; container-type: normal; touch-action: auto; }
+
+  .bottle, .bottle[data-far] {
+    display: block;
+    --x: calc(var(--rx) * 1cqw);
+    --y: calc(100cqh - var(--u) * 10 - var(--ry) * var(--u));
+    --s: var(--rs);
+    --tilt: var(--rr);
+    opacity: 1;
+  }
+  .stage:not([data-open]) .bottle:hover, .stage:not([data-open]) .bottle:focus-visible { --grow: 1.13; --lift: 0.9; z-index: 30; }
+  .stage:not([data-open]) .body { transition-duration: 0.55s; }
+
+  .name {
+    display: block;
+    position: absolute;
+    top: calc(var(--u) * 1.9);
+    left: calc(var(--u) * -5);
+    width: calc(var(--u) * 10);
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: clamp(0.68rem, calc(var(--u) * 0.92), 0.95rem);
+    font-weight: 500;
+    letter-spacing: 0.09em;
+    line-height: 1.2;
+    color: var(--color-ink);
+    transition: opacity 0.35s var(--ease-lux);
+  }
+  .stage[data-open] .name { opacity: 0; }
+
+  .stage[data-open] .bottle[data-on] {
+    --x: 0px;
+    --y: calc(100cqh - var(--u) * 10.6);
+    --s: 1.1;
+    --tilt: 0deg;
+    z-index: 30;
+  }
+  .stage[data-open] .bottle:not([data-on]) { --x: calc(var(--rx) * 1cqw + var(--side) * 34cqw); }
+
+  .title { position: absolute; z-index: 5; top: calc(var(--u) * 2.6 + 0.5rem); left: max(var(--gutter), calc(50% - 760px + var(--gutter))); max-width: 34cqw; }
+  .nav { position: absolute; z-index: 45; top: calc(var(--u) * 2.6 + 0.5rem); right: max(var(--gutter), calc(50% - 760px + var(--gutter))); }
+  .pinLine { width: calc(var(--u) * 5); }
+  .pin { top: calc(100cqh - var(--u) * 10.6 - var(--u) * 31 - 1.375rem); }
+
+  .facts { display: contents; }
+  .fact {
+    position: absolute;
+    z-index: 35;
+    display: flex;
+    gap: 1rem;
+    top: calc(100cqh - var(--u) * 10.6 - var(--h) * var(--u) - 1.25rem);
+    width: min(19rem, calc(50cqw - var(--u) * 18.5 - var(--gutter)));
+    animation: appear 0.6s var(--ease-lux) calc(0.62s + var(--n) * 0.09s) backwards;
+  }
+  .fact[data-side="left"] { right: calc(50% + var(--u) * 18.5); flex-direction: row-reverse; text-align: right; }
+  .fact[data-side="right"] { left: calc(50% + var(--u) * 18.5); }
+  .line {
+    display: block;
+    position: absolute;
+    top: 1.25rem;
+    width: calc(var(--u) * (18.5 - var(--dx)) - 0.75rem);
+    height: 1px;
+    background: linear-gradient(90deg, rgb(42 27 20 / 0.5), rgb(42 27 20 / 0.28));
+    animation: draw 0.7s var(--ease-curtain) calc(0.34s + var(--n) * 0.09s) backwards;
+  }
+  .fact[data-side="left"] .line { left: calc(100% + 0.75rem); transform-origin: right; }
+  .fact[data-side="right"] .line { right: calc(100% + 0.75rem); transform-origin: left; }
+  .dot {
+    display: block;
+    position: absolute;
+    top: calc(1.25rem - 4px);
+    width: 9px;
+    height: 9px;
+    border-radius: 99px;
+    background: var(--color-paper);
+    box-shadow: 0 0 0 1px rgb(42 27 20 / 0.6), 0 0 0 5px rgb(251 247 240 / 0.5);
+  }
+  .fact[data-side="left"] .dot { left: calc(100% + var(--u) * (18.5 - var(--dx)) - 4px); }
+  .fact[data-side="right"] .dot { right: calc(100% + var(--u) * (18.5 - var(--dx)) - 4px); }
+
+  .buy { position: absolute; z-index: 45; left: 50%; bottom: calc(var(--u) * 1.9); translate: -50% 0; animation: rise 0.6s var(--ease-lux) 0.45s backwards; }
+  .floor { position: absolute; z-index: 1; inset: auto 0 calc(var(--u) * 1.5); transition: opacity 0.35s var(--ease-lux); }
+  .stage[data-open] .floor { opacity: 0; visibility: hidden; }
+  .phoneOnly { display: none !important; }
+}
+/* a low laptop screen: the buttons sit closer to the edge, clear of the callouts */
+@media (min-width: 1024px) and (max-height: 760px) {
+  .buy { bottom: calc(var(--u) * 0.8); }
+}
+@media (min-width: 640px) and (max-width: 1023.98px) {
+  .pinLine { width: calc(var(--u) * 4.6); }
+}
+@media (max-width: 1023.98px) {
+  /* waiting just off the wheel: faded out, and not there to tap */
+  .bottle[data-edge] { visibility: hidden; transition-delay: 0s, 0s, 0.5s; }
+  .wideOnly { display: none !important; }
+}
+
+/* a wide, low stage has room to spare at the sides: a larger line-up */
+@container (min-aspect-ratio: 2.05) {
+  .stage:not([data-open]) .bottle { --s: calc(var(--rs) * 1.1); }
+}
+@container (min-aspect-ratio: 2.3) {
+  .stage:not([data-open]) .bottle { --s: calc(var(--rs) * 1.24); }
+}
+
+@keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .bob { animation: none; }
+  .title, .nav, .pin, .fact, .line, .buy, .arrive { animation-delay: 0s !important; }
+}

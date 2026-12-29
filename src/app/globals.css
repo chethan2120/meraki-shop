@@ -101,16 +101,6 @@ html.lenis body { height: auto; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: hidden; }
 
-/* A whisper of paper grain. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  pointer-events: none;
-  opacity: 0.03;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
 
 @layer components {
   .container-lux {
@@ -184,11 +174,10 @@ body::before {
 
   .text-gilded {
     background: linear-gradient(100deg, #7b5c27 0%, #b48f52 28%, #e2c88f 46%, #a6803f 64%, #7b5c27 100%);
-    background-size: 220% 100%;
+    background-size: 160% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    animation: gild 8s var(--ease-soft) infinite alternate;
   }
 
   .hairline { border-color: var(--color-line); }
@@ -196,18 +185,25 @@ body::before {
   /* ---------- the stripe (from the bottle label) ---------- */
   /* the logo's foil catching the light: a bright band crosses the gold shapes only (the logo is its own
      mask) soon after the page opens, then every 9 seconds, and again on hover. Off with reduced motion. */
+  /* the light is a wide strip that slides across behind the logo's own shape: only its place changes, so the browser never redraws the logo */
   .logo-shine {
+    overflow: hidden;
     -webkit-mask: url(/brand/logo.webp) center / 100% 100% no-repeat;
     mask: url(/brand/logo.webp) center / 100% 100% no-repeat;
-    background: linear-gradient(105deg, transparent 45%, rgb(255 250 228 / 0.85) 50%, transparent 55%) no-repeat;
-    background-size: 300% 100%;
-    background-position: 100% 0;
-    animation: logo-shine 9s var(--ease-lux) 0.9s infinite;
   }
-  .group:hover .logo-shine { animation: logo-shine-once 1.3s var(--ease-lux); }
-  @keyframes logo-shine { 0% { background-position: 100% 0; } 15%, 100% { background-position: 0% 0; } }
-  @keyframes logo-shine-once { from { background-position: 100% 0; } to { background-position: 0% 0; } }
-  @media (prefers-reduced-motion: reduce) { .logo-shine { animation: none; } }
+  .logo-shine::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 300%;
+    background: linear-gradient(105deg, transparent 45%, rgb(255 250 228 / 0.85) 50%, transparent 55%);
+    transform: translateX(-66.667%);
+    animation: logo-shine 9s var(--ease-lux) 0.9s 3;
+  }
+  .group:hover .logo-shine::before { animation: logo-shine-once 1.3s var(--ease-lux); }
+  @keyframes logo-shine { 0% { transform: translateX(-66.667%); } 15%, 100% { transform: none; } }
+  @keyframes logo-shine-once { from { transform: translateX(-66.667%); } to { transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .logo-shine::before { animation: none; } }
 
   .stripes {
     background-image: repeating-linear-gradient(90deg, var(--color-ink) 0 var(--stripe), var(--color-paper) var(--stripe) calc(var(--stripe) * 2));
@@ -270,7 +266,7 @@ body::before {
   .btn-light { background: var(--color-paper); color: var(--color-ink); }
   .btn-light::before { background: var(--color-gold-pale); }
 
-  .btn-ghost-light { border: 1px solid rgb(255 255 255 / 0.55); color: #fff; background: rgb(255 255 255 / 0.06); backdrop-filter: blur(6px); }
+  .btn-ghost-light { border: 1px solid rgb(255 255 255 / 0.55); color: #fff; background: rgb(42 27 20 / 0.16); }
   .btn-ghost-light::before { background: #fff; }
   .btn-ghost-light:hover { color: var(--color-ink); }
 
@@ -427,10 +423,6 @@ body::before {
   .prose-lux a { color: var(--color-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--color-gold-light); }
 }
 
-@keyframes gild {
-  from { background-position: 0% 50%; }
-  to { background-position: 100% 50%; }
-}
 @keyframes relink {
   0% { transform: scaleX(1); transform-origin: right; }
   45% { transform: scaleX(0); transform-origin: right; }
@@ -456,11 +448,9 @@ body::before {
 .animate-spin-slow { animation: spin-slow 24s linear infinite; }
 
 /* A photo develops in once it is on the page (CSS only, so it never waits on scripts). */
-@keyframes develop {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-.img-develop { animation: develop 1.2s var(--ease-soft) both; }
+@keyframes develop { from { opacity: 0; } }
+/* "backwards" only: an animation that also holds its end keeps every photo of the page on a layer of its own for good, which makes scrolling heavy */
+.img-develop { animation: develop 1.2s var(--ease-soft) backwards; }
 
 /* Safety net (see layout.tsx): if scripts never start, show everything the animations were holding back. */
 html.motion-failsafe [style*="opacity:0"] { opacity: 1 !important; }
@@ -493,3 +483,10 @@ html.motion-failsafe [data-preloader] { display: none !important; }
    `short:` is for wide screens with little height (laptops at 1366 × 657 or 1280 × 720), where a
    section should tighten to stay within one screen. */
 @custom-variant short (@media (min-width: 1024px) and (max-height: 820px));
+
+/* phones and tablets: the floating chat buttons step aside while the open perfume's own buttons are on screen
+   (the Perfume page sets data-buying) */
+[data-float] { transition: translate 0.5s var(--ease-lux), visibility 0.5s, box-shadow 0.5s var(--ease-lux), border-color 0.5s var(--ease-lux); }
+@media (max-width: 1023.98px) {
+  html[data-buying] [data-float] { translate: calc(100% + 2rem) 0; visibility: hidden; }
+}

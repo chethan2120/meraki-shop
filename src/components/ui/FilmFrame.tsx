@@ -79,7 +79,7 @@ export function FilmFrame({
               onClick={() => setMuted((m) => !m)}
               aria-pressed={!muted}
               aria-label={muted ? "Turn the sound on" : "Turn the sound off"}
-              className="absolute bottom-3 right-3 z-10 flex items-center gap-2 bg-paper/85 px-3 py-2 text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-ink backdrop-blur transition hover:bg-paper"
+              className="absolute bottom-3 right-3 z-10 flex items-center gap-2 bg-paper/90 px-3 py-2 text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-ink transition-colors hover:bg-paper"
             >
               <SoundBars on={!muted} />
               {muted ? "Sound off" : "Sound on"}

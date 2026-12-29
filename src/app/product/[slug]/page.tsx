@@ -25,8 +25,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (productType(p) === "perfume") {
     return {
       title: { absolute: `${p.name} — ${p.category} Perfume` },
-      // Part 6: claim to confirm with client ("Free shipping across India"; shipping is ₹80 today)
-      description: `Buy ${p.name} by Meraki Blends — a ${p.category.toLowerCase()} fragrance for ${p.collection === "women" ? "her" : "him"}. Long-lasting luxury perfume crafted in India. Free shipping across India.`,
+      // no "free shipping" here: shipping is ₹80 an order
+      description: `Buy ${p.name} by Meraki Blends — ${/^[aeiou]/i.test(p.category) ? "an" : "a"} ${p.category.toLowerCase()} fragrance for ${p.collection === "women" ? "her" : "him"}. Long-lasting luxury perfume crafted in India. Delivery across India.`,
       openGraph: { images: [p.image_url] },
     };
   }

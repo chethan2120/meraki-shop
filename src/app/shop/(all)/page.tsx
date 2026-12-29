@@ -15,19 +15,17 @@ export async function generateMetadata({ searchParams }: { searchParams: SP }): 
   if (only === "men")
     return {
       title: { absolute: "Men's Perfumes — Shop Online" },
-      // Part 6: claim to confirm with client ("Free delivery pan-India"; shipping is ₹80 today)
-      description: "Shop Meraki Blends men's colognes and perfumes online. Rich oud, spicy, and fresh fragrances crafted in India. Free delivery pan-India.",
+      // no "free delivery" in these: shipping is ₹80 an order
+      description: "Shop Meraki Blends men's colognes and perfumes online. Rich oud, spicy, and fresh fragrances crafted in India. Delivery across India.",
     };
   if (only === "women")
     return {
       title: { absolute: "Women's Perfumes — Shop Online" },
-      // Part 6: claim to confirm with client ("Free delivery pan-India"; shipping is ₹80 today)
-      description: "Shop Meraki Blends women's perfumes online. Long-lasting floral, oud, and fresh fragrances crafted in India. Free delivery pan-India.",
+      description: "Shop Meraki Blends women's perfumes online. Long-lasting floral, oud, and fresh fragrances crafted in India. Delivery across India.",
     };
   return {
     title: { absolute: "Shop Luxury Perfumes Online" },
-    // Part 6: claim to confirm with client ("free pan-India delivery"; shipping is ₹80 today)
-    description: "Shop all Meraki Blends luxury perfumes online. Women's, men's, and unisex fragrances — oud, floral, fresh, and gourmand. Crafted in India with free pan-India delivery.",
+    description: "Shop all Meraki Blends luxury perfumes online. Women's, men's, and unisex fragrances — oud, floral, fresh, and gourmand. Crafted in India, with delivery across India.",
   };
 }
 

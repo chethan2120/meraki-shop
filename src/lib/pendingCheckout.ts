@@ -1,18 +1,19 @@
 import type { PackScent } from "./types";
 
 /**
- * Checkout needs an account. When a signed-out visitor presses Buy now, the choice they made (product,
- * size, the perfumes in a minis pack) is kept here while they sign in, and checkout opens again on the
- * product's page afterwards with the same choice. It is no secret: only what was chosen, kept in this
+ * Checkout needs an account. When a signed-out visitor presses Buy now (or Checkout in the cart), what they
+ * chose (products, sizes, the perfumes in a minis pack) is kept here while they sign in, and checkout opens
+ * again on the same page afterwards with the same choice. It is no secret: only what was chosen, kept in this
  * tab (sessionStorage) for half an hour.
  */
 const KEY = "meraki:pending-checkout";
 const KEEP_MS = 30 * 60 * 1000;
 
 export interface PendingCheckout {
-  slug: string;
-  optionIndex: number;
-  pack?: PackScent[];
+  /** The page it was opened on, where it opens again. */
+  path: string;
+  items: { slug: string; optionIndex: number; qty: number; pack?: PackScent[] }[];
+  fromCart: boolean;
   at: number;
 }
 
@@ -24,8 +25,8 @@ export function savePendingCheckout(p: Omit<PendingCheckout, "at">) {
   }
 }
 
-/** The kept choice for this product, removed as it is taken; null if there is none or it is too old. */
-export function takePendingCheckout(slug: string): PendingCheckout | null {
+/** The choice kept on this page, removed as it is taken; null if there is none or it is too old. */
+export function takePendingCheckout(path: string): PendingCheckout | null {
   try {
     const raw = sessionStorage.getItem(KEY);
     if (!raw) return null;
@@ -34,7 +35,7 @@ export function takePendingCheckout(slug: string): PendingCheckout | null {
       sessionStorage.removeItem(KEY);
       return null;
     }
-    if (p.slug !== slug) return null;
+    if (p.path !== path || !Array.isArray(p.items)) return null;
     sessionStorage.removeItem(KEY);
     return p;
   } catch {

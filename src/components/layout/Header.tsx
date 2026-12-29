@@ -23,14 +23,14 @@ export const shopLinks = [
 export const mainNav = [
   { label: "Home", href: "/" },
   { label: "Shop all", href: "/shop", children: shopLinks },
+  { label: "Perfume", href: "/perfume" },
   { label: "Why Meraki", href: "/why-miraki" },
   { label: "Bulk orders", href: "/bulk-orders" },
   { label: "Our story", href: "/story" },
   { label: "Visit us", href: "/locations" },
 ];
 
-/** The six links either side of the mark: four on the left, so "Bulk orders" sits beside
- *  "Why Meraki" (where "Gift hampers" was), and two on the right, before the icons. */
+/** The seven links either side of the mark: four on the left, three on the right before the icons. */
 const navLeft = mainNav.slice(0, 4);
 const navRight = mainNav.slice(4);
 
@@ -54,7 +54,7 @@ const megaCards = [
  * the header closes it).
  */
 export function Header() {
-  const { wishlist, setSearchOpen, setMenuOpen, account } = useStore();
+  const { wishlist, cartCount, setCartOpen, setSearchOpen, setMenuOpen, account } = useStore();
   const pathname = usePathname();
   const { scrollY, scrollYProgress } = useScroll();
   const reduce = useReducedMotion();
@@ -126,7 +126,7 @@ export function Header() {
         onPointerLeave={(e) => { delete e.currentTarget.dataset.lit; }}
         className={clsx(
           "header-bar relative border-b transition-[background-color,border-color,box-shadow] duration-500",
-          scrolled || mega ? "border-line bg-paper/[0.94] backdrop-blur-xl" : "border-transparent bg-paper",
+          scrolled || mega ? "border-line bg-paper/[0.98]" : "border-transparent bg-paper",
           // the soft shadow only while the bar is on screen, so none shows above the page when it steps aside
           (scrolled || mega) && !hidden && "shadow-[0_12px_32px_-24px_rgb(42_27_20/0.45)]",
         )}
@@ -159,19 +159,12 @@ export function Header() {
               <IconBtn label="Search" onClick={() => setSearchOpen(true)}><SearchIcon /></IconBtn>
               <IconBtn label={`Wishlist, ${wishlist.length} saved`} href="/account#account-wishlist" className="hidden sm:grid">
                 <HeartIcon />
-                <AnimatePresence>
-                  {wishlist.length > 0 && (
-                    <motion.span
-                      key={wishlist.length}
-                      initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
-                      className="absolute right-0.5 top-1 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-burgundy px-1 text-[0.58rem] font-bold leading-none text-paper xl:right-1 xl:top-1.5"
-                    >
-                      {wishlist.length}
-                    </motion.span>
-                  )}
-                </AnimatePresence>
+                <Count n={wishlist.length} />
               </IconBtn>
-              <IconBtn label="My orders" href="/account#account-orders"><BagIcon /></IconBtn>
+              <IconBtn label={`Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`} onClick={() => setCartOpen(true)}>
+                <BagIcon />
+                <Count n={cartCount} />
+              </IconBtn>
               <IconBtn label={account ? "My account" : "Sign in"} href={account ? "/account" : "/account/login"} className="-mr-2.5 hidden md:grid">
                 {/* signed in: the customer's photo, or their initials */}
                 {account ? <Avatar src={account.profile.avatar_url || null} name={account.profile.full_name || account.email} size={30} className="xl:scale-110" /> : <UserIcon />}
@@ -302,6 +295,23 @@ function NavList({
         )}
       </ul>
     </nav>
+  );
+}
+
+/** The small round count on the wishlist and cart icons; it pops when the number changes. */
+function Count({ n }: { n: number }) {
+  return (
+    <AnimatePresence>
+      {n > 0 && (
+        <motion.span
+          key={n}
+          initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
+          className="absolute right-0.5 top-1 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-burgundy px-1 text-[0.58rem] font-bold leading-none text-paper xl:right-1 xl:top-1.5"
+        >
+          {n}
+        </motion.span>
+      )}
+    </AnimatePresence>
   );
 }
 

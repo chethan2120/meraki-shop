@@ -74,14 +74,21 @@ interface PerfumeSeed {
   signature?: boolean;
 }
 
+/** A note as it reads inside a sentence: "bergamot", but "woody notes" and "aromatic notes". */
+function noteInSentence(note: string): string {
+  const n = note.toLowerCase();
+  return ["aromatic", "floral", "woody"].includes(n) ? `${n} notes` : n;
+}
+
 function perfumeDescription(p: PerfumeSeed): string {
-  const [t, h, b] = p.notes;
-  const hasNotes = t !== "–";
+  const [t, h, b] = p.notes.map(noteInSentence);
+  // DVYN's three words are moods (bright, playful, feminine), not ingredients: the mood sentence says them
+  const hasNotes = p.notes[0] !== "–" && !p.notes.every((n) => p.vibe.includes(n));
   const vibe = p.vibe.join(", ").toLowerCase();
   const best = p.bestFor.join(", ").toLowerCase();
   const familyLine = `${p.name} is a ${p.family.toLowerCase()} eau de parfum ${p.for === "women" ? "for her" : "for him"}.`;
   const notesLine = hasNotes
-    ? ` It opens with ${t.toLowerCase()}, moves to a heart of ${h.toLowerCase()} and settles on ${b.toLowerCase()}.`
+    ? ` It opens with ${t}, moves to a heart of ${h} and settles on ${b}.`
     : "";
   return `${familyLine}${notesLine} The mood is ${vibe}. Wear it for ${best}.`;
 }

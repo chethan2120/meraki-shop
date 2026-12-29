@@ -21,6 +21,7 @@ export function ChatLauncher({
   const reduce = useReducedMotion();
   return (
     <motion.div
+      data-float
       inert={hidden}
       initial={{ opacity: 0, scale: 0.7 }}
       animate={hidden ? { opacity: 0, scale: reduce ? 1 : 0.7 } : { opacity: 1, scale: 1 }}

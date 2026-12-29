@@ -80,7 +80,7 @@ export function CategoryTiles({ tiles }: { tiles: TileView[] }) {
                   initial={startShown ? false : { opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                  className="bg-paper/95 px-5 py-4 backdrop-blur"
+                  className="bg-paper px-5 py-4"
                 >
                   <p className="name-caps text-[1.05rem]">{t.label}</p>
                   <p className="mt-1 text-[0.6rem] font-semibold uppercase tracking-[0.24em] text-gold-deep">{t.count}</p>

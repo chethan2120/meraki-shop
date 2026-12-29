@@ -8,6 +8,7 @@ import type { Product } from "@/lib/types";
 import { shippingCopy, useStore } from "@/lib/store";
 import { byType, displayName, formatPrice, hasSizes, optionLabel, packSize, parseShort, productType, sizeLabel } from "@/lib/catalog";
 import { lookFor } from "@/lib/data/style";
+import { scentNotes } from "@/lib/data/scents";
 import { posterFor, reels } from "@/lib/data/site";
 import { ProductGallery } from "./ProductGallery";
 import { WishHeart } from "./WishHeart";
@@ -34,7 +35,7 @@ const curtain = [0.76, 0, 0.24, 1] as const;
  * minis pack asks which perfumes go in it, and Buy now waits until the pack is full.
  */
 export function ProductDetail({ product: p }: { product: Product }) {
-  const { openCheckout, addWish, shipping, products } = useStore();
+  const { openCheckout, addToCart, shipping, products } = useStore();
   const copy = shippingCopy(shipping);
   const type = productType(p);
   const sized = hasSizes(p);
@@ -59,6 +60,11 @@ export function ProductDetail({ product: p }: { product: Product }) {
 
   const notes = useMemo(() => {
     if (type === "soaps") return p.notes_top.length ? { title: "Key ingredients", rows: [{ k: null as string | null, v: p.notes_top }] } : null;
+    if (type === "perfume") {
+      // DVYN and ROYALE have no real notes listed: show the scent words on the label, as the Perfume page does
+      const words = scentNotes(p);
+      if (words.length && words.every((w) => w.place === "On the label")) return { title: "Scent", rows: [{ k: null as string | null, v: words.map((w) => w.name) }] };
+    }
     const rows = [
       { k: "Top", v: p.notes_top },
       { k: "Heart", v: p.notes_heart },
@@ -107,14 +113,16 @@ export function ProductDetail({ product: p }: { product: Product }) {
   }, []);
 
   const crumbs = [{ label: "Home", href: "/" }, { label: "Shop", href: "/shop" }, { label: name }];
-  const buy = () => {
-    if (packOf && packLeft > 0) {
-      setPackError(`Choose ${packLeft} more ${packLeft === 1 ? "perfume" : "perfumes"} for your pack.`);
-      document.getElementById(`pack-${p.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
-      return;
-    }
-    openCheckout(p, sized ? sel : 0, packOf ? packLines(pack, perfumes) : undefined);
+  /** False, with a message at the picker, while a minis pack still has room. */
+  const packReady = () => {
+    if (!packOf || packLeft <= 0) return true;
+    setPackError(`Choose ${packLeft} more ${packLeft === 1 ? "perfume" : "perfumes"} for your pack.`);
+    document.getElementById(`pack-${p.id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    return false;
   };
+  const chosenPack = () => (packOf ? packLines(pack, perfumes) : undefined);
+  const buy = () => { if (packReady()) openCheckout(p, sized ? sel : 0, chosenPack()); };
+  const toCart = () => { if (packReady()) addToCart(p, sized ? sel : 0, chosenPack()); };
   const size = sized ? optionLabel(p.size_options[sel], p.size_unit) : sizeLabel(p);
 
   const glance = [
@@ -294,7 +302,7 @@ export function ProductDetail({ product: p }: { product: Product }) {
               <Reveal delay={0.45}>
                 <div ref={buttons} className="mt-9 flex items-stretch gap-2.5">
                   <button type="button" onClick={buy} disabled={soldOut} className="btn btn-primary flex-[1.25] px-4 sm:px-8">{soldOut ? "Sold out" : "Buy now"}</button>
-                  <button type="button" onClick={() => addWish(p)} className="btn btn-outline flex-1 px-4 sm:px-8">Add to Bag</button>
+                  <button type="button" onClick={toCart} disabled={soldOut} className="btn btn-outline flex-1 px-4 sm:px-8">Add to cart</button>
                   <WishHeart product={p} size={19} className="w-[3.35rem] shrink-0 border border-ink/20 !bg-paper/70 hover:border-ink" />
                 </div>
               </Reveal>
@@ -371,7 +379,7 @@ export function ProductDetail({ product: p }: { product: Product }) {
         {bar && (
           <motion.div
             initial={{ y: "110%" }} animate={{ y: 0 }} exit={{ y: "110%" }} transition={{ duration: 0.6, ease: curtain }}
-            className="fixed inset-x-0 bottom-0 z-[65] border-t border-line bg-paper/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl lg:hidden"
+            className="fixed inset-x-0 bottom-0 z-[65] border-t border-line bg-paper px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:hidden"
           >
             <div className="flex items-center gap-3">
               <div className="min-w-0 flex-1">

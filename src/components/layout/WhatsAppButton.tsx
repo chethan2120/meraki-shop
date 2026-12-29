@@ -25,6 +25,7 @@ export function WhatsAppButton() {
   if (chatOpen) return null;
   return (
     <motion.a
+      data-float
       href={whatsappFor({ pageProduct: product })}
       target="_blank"
       rel="noopener noreferrer"

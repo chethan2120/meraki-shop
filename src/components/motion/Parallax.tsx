@@ -3,6 +3,7 @@
 import { motion, useInView, useScroll, useTransform } from "motion/react";
 import { useRef, type ReactNode } from "react";
 import { useReduce, useReduceAtMount } from "@/components/motion/useReduce";
+import { LoadAhead } from "./loadAhead";
 
 /** Moves its content slower or faster than the page as it scrolls past. */
 export function Parallax({ children, speed = 0.15, className }: { children: ReactNode; speed?: number; className?: string }) {
@@ -31,6 +32,7 @@ export function ImageReveal({ children, className, delay = 0, from = "bottom" }:
   const reduce = useReduce();
   const ref = useRef<HTMLDivElement>(null);
   const seen = useInView(ref, { once: true, amount: 0.2 });
+  const near = useInView(ref, { once: true, margin: "700px 0px" });
   const startShown = useReduceAtMount();
   const start = { bottom: "inset(100% 0% 0% 0%)", top: "inset(0% 0% 100% 0%)", left: "inset(0% 100% 0% 0%)", right: "inset(0% 0% 0% 100%)" }[from];
   const open = seen || !!reduce;
@@ -48,7 +50,7 @@ export function ImageReveal({ children, className, delay = 0, from = "bottom" }:
           animate={open ? { scale: 1 } : undefined}
           transition={{ duration: 1.5, delay, ease: [0.22, 1, 0.36, 1] }}
         >
-          {children}
+          <LoadAhead.Provider value={near}>{children}</LoadAhead.Provider>
         </motion.div>
       </motion.div>
     </div>

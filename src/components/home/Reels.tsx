@@ -58,7 +58,7 @@ export function Reels({ reels, index }: { reels: Reel[]; index?: string }) {
                 <FilmFrame video={r.video} poster={r.poster} alt={r.label} sound={r.sound} className="aspect-[9/16]">
                   {/* the frame itself opens the product; the sound switch stays above it */}
                   <Link href={r.href} tabIndex={-1} aria-hidden className="absolute inset-0 z-[5]" />
-                  <span aria-hidden className="pointer-events-none absolute left-4 top-4 z-[6] text-[0.58rem] font-semibold uppercase tracking-[0.28em] text-paper/90 mix-blend-difference">
+                  <span aria-hidden className="pointer-events-none absolute left-4 top-4 z-[6] text-[0.58rem] font-semibold uppercase tracking-[0.28em] text-paper [text-shadow:0_1px_8px_rgb(42_27_20/0.6)]">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                 </FilmFrame>

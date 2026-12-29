@@ -171,7 +171,8 @@ function OrderCard({ order: o, open, onToggle, onChange, onReload }: { order: Ad
         <div className="grid gap-8 border-t border-line p-5 sm:p-6 lg:grid-cols-3">
           <section className="bg-gold-pale/45 px-5 py-4 lg:col-span-3">
             <h3 className="field-label">Pack</h3>
-            <p className="mt-2 text-ink">{o.quantity && o.quantity > 1 ? `${o.quantity} × ` : ""}{o.product_name}{pack.size ? ` · ${pack.size}` : ""}</p>
+            {/* a cart of several items: its name already says how many of each */}
+            <p className="mt-2 text-ink">{o.quantity && o.quantity > 1 && !/^\d+ items$/.test(o.size_label ?? "") ? `${o.quantity} × ` : ""}{o.product_name}{pack.size ? ` · ${pack.size}` : ""}</p>
             {!!pack.scents.length && <p className="mt-1.5 font-semibold text-ink">{pack.scents.join(" · ")}</p>}
             {pack.missing && <p className="mt-1.5 text-[0.9rem] text-danger">The perfumes chosen for this pack were not saved with the order. Ask the customer before you pack it.</p>}
           </section>

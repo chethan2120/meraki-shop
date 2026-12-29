@@ -25,7 +25,10 @@ npm run build && npm start
 | `src/lib/api.ts` | The single data doorway for the shop: prices from the store's database, accounts, checkout and enquiries |
 | `src/lib/admin.ts`, `src/lib/adminContent.ts`, `src/lib/adminUpload.ts`, `src/app/admin/` | The admin portal, its data and its photo uploads (see below) |
 | `src/lib/catalog.ts` | Filters, sorting, search, shop titles and intros, URL parameters |
-| `src/lib/store.tsx` | Browser state: session, wishlist, toasts, the open panels (search, chat, menu, checkout) |
+| `src/lib/data/scents.ts` | The Perfume page's words: which person each perfume suits, and what each note smells like |
+| `src/lib/cart.ts`, `src/lib/cart-order.ts` | The cart, and paying for several items in one order (see below) |
+| `src/lib/store.tsx` | Browser state: session, wishlist, cart, toasts, the open panels (search, chat, menu, cart, checkout) |
+| `src/components/perfume/` | The Perfume page (see below) |
 | `src/components/layout/` | Announcement bar, header and mega menu, phone menu, search, chat assistant, footer |
 | `src/components/art/` | Drawn placeholders shown until photos exist (see `design/IMAGES.md`) |
 | `src/app/**` | One folder per page |
@@ -87,6 +90,22 @@ Preview deployments get their own address each time, which Google does not accep
 - **Minis:** sold only in packs of 4 (₹399), 6 (₹699) and 12 (₹1,199). On a pack's page the buyer chooses its perfumes and may pick one perfume more than once. Buy now asks for the rest until the pack is full. The pack of 12 starts with one of each perfume.
 - **Price filter:** under ₹500, ₹500 to ₹999, ₹1,000 to ₹1,499 and ₹1,500 and over, tested against the listed price.
 - **Home page "Our perfumes":** three lists (Signature, For him, For her) of four perfumes each, with a "See all" link to the shop for the rest. Signature takes the perfumes with `featured_signature` set, for her and for him in turn (`signaturePicks` in `catalog.ts`), so its four show both; search and the account page use the same picks.
+
+## Perfume page
+
+`/perfume` lines up every perfume. Choosing a bottle opens it on the same page: its notes on fine lines, a pill that turns them to "Who is it for?", both sizes with their prices, Add to cart, Buy now and the wishlist. The open perfume is in the address (`/perfume?scent=osm`), so it can be shared, and Back closes it. Below, each perfume has a card with the kind of person it suits.
+
+The bottles are the shop's own product photos with the background taken away: `public/images/cutouts/<slug>.webp`, 640 × 960, transparent, the bottle centred and standing on the bottom edge. A perfume added in the admin has no such picture, so it shows among the cards but not in the line-up until one is added (then run `npm run images`). Its words come from `src/lib/data/scents.ts`, or from its own notes and "Vibe" and "Best For" line when it isn't listed there.
+
+## Cart
+
+Add to cart keeps the product, size and perfumes chosen for a pack in this browser (`meraki:cart`); prices always come from the live catalogue. A line holds up to 10 and an order up to 20 (the database's limit). Customers sign in to order, and their cart waits for them.
+
+**Paying for several items in one order needs the newer `checkout-create-order` server function**, which is written and tested in the backend project but not deployed yet. The cart asks the store whether it is there (a GET that answers `{ "cart": true }`). Until then a cart with more than one item offers Buy now beside each one and "Order on WhatsApp" for the whole cart. Once the function is deployed, the Checkout button appears by itself; the site needs no change. Such an order is one row: its name lists the items ("OSM (100ml) × 2 + SCARLET (50ml)") and its size reads "3 items".
+
+## Keeping it smooth
+
+Only `transform` and `opacity` are animated. Some things look harmless but make every scroll heavy, so please keep them out: `backdrop-filter` and large blurs, `mix-blend-mode`, animated background colours or positions on big areas, `will-change` on text, and CSS entrances that fill `both` or `forwards` (use `backwards`: the others keep each photo on a layer of its own for good).
 
 ## Bulk orders and gift hampers
 

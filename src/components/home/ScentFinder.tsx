@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
-import { familySlug, formatPrice, lowestPrice } from "@/lib/catalog";
+import { familySlug, formatPrice, sizeLabel } from "@/lib/catalog";
 import { lookFor } from "@/lib/data/style";
 import type { Product } from "@/lib/types";
 import { SmartImage } from "../ui/SmartImage";
@@ -80,14 +80,25 @@ export function ScentFinder({ perfumes }: { perfumes: Product[] }) {
   const choosePick = (i: number) => { setTouched(true); setPick(i); };
 
   return (
-    <motion.section
+    <section
       ref={ref}
       aria-label="Find your scent"
-      className="relative overflow-hidden py-14 md:py-20"
-      initial={false}
-      animate={{ backgroundColor: look.tint }}
-      transition={{ duration: reduce ? 0 : 1.1, ease }}
+      className="relative isolate overflow-hidden bg-porcelain py-14 md:py-20"
     >
+      {/* the mood's own colour takes over from the last one: a cross-fade of flat layers, which the browser does without redrawing the section */}
+      <AnimatePresence initial={false}>
+        <motion.div
+          key={look.tint}
+          aria-hidden
+          className="absolute inset-0 -z-10"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: reduce ? 0 : 1.1, ease }}
+          style={{ backgroundColor: look.tint }}
+        />
+      </AnimatePresence>
+
       {/* the perfume's name, huge and faint, drifting behind everything */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 select-none overflow-hidden whitespace-nowrap opacity-[0.08]">
         <AnimatePresence mode="wait">
@@ -145,7 +156,18 @@ export function ScentFinder({ perfumes }: { perfumes: Product[] }) {
 
           {/* the bottle */}
           <div className="relative mx-auto w-full min-w-0 max-w-[460px] lg:col-span-4 lg:max-w-none">
-            <div aria-hidden className="absolute inset-[8%] rounded-full blur-3xl transition-colors duration-1000" style={{ backgroundColor: look.bow, opacity: 0.28 }} />
+            <AnimatePresence initial={false}>
+              <motion.div
+                key={p.slug}
+                aria-hidden
+                className="absolute inset-[-10%]"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: reduce ? 0 : 1, ease }}
+                style={{ background: `radial-gradient(closest-side, color-mix(in srgb, ${look.bow} 30%, transparent) 45%, color-mix(in srgb, ${look.bow} 13%, transparent) 74%, transparent)` }}
+              />
+            </AnimatePresence>
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.div
                 key={p.slug}
@@ -216,7 +238,9 @@ export function ScentFinder({ perfumes }: { perfumes: Product[] }) {
                     Discover {title(p.name)} <ArrowRight size={15} />
                   </Link>
                   <p className="text-ink-soft">
-                    from <span className="font-display text-[1.35rem] text-ink">{formatPrice(lowestPrice([p]))}</span>
+                    {/* the 100 ml price: the size shown first everywhere (price_aed) */}
+                    <span className="font-display text-[1.35rem] text-ink">{formatPrice(p.price_aed)}</span>
+                    {sizeLabel(p) && <> · {sizeLabel(p)}</>}
                   </p>
                 </div>
               </motion.div>
@@ -251,6 +275,6 @@ export function ScentFinder({ perfumes }: { perfumes: Product[] }) {
           </div>
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 }

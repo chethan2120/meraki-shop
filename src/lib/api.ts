@@ -8,7 +8,8 @@
  * NEXT_PUBLIC_SUPABASE_ANON_KEY); until then they simulate it in the browser, as before.
  */
 import { products } from "./data/products";
-import { linksToLiveType } from "./catalog";
+import { displayName, linksToLiveType } from "./catalog";
+import { itemSize, unitsIn, type CheckoutItem } from "./cart";
 import { CONTENT_KEYS, readFonts, readHero, readMedia, readPages, readProductEdits, readTiles, type FontChoice, type HeroEdit } from "./content";
 import { categoryTiles, coupons, homepageMedia, pageHeroes, shippingSettings } from "./data/site";
 import { STORE_COLUMNS, catalogue, type StoreRow } from "./storefront";
@@ -552,6 +553,50 @@ export async function createOrder(email: string, o: OrderInput): Promise<Order> 
   all[email] = [order, ...(all[email] ?? [])];
   store.set("orders", all);
   return order;
+}
+
+/**
+ * True when the whole cart can be paid for in one order. The store's server learns this with its next update
+ * (checkout-create-order, see README); until then the cart offers its products one by one. The sample shop always can.
+ */
+export async function cartOrdersReady(): Promise<boolean> {
+  if (!(await backend())) return true;
+  return (await import("./cart-order")).cartOrdersReady();
+}
+
+export interface CartOrderInput {
+  items: CheckoutItem[];
+  price: number;
+  discount: number;
+  shipping: number;
+  total: number;
+  payment_method: "razorpay" | "cod";
+  coupon_code: string | null;
+}
+
+/** Places one order for several products, with the same outcomes as createOrder. Resolves with what was charged. */
+export async function createCartOrder(email: string, o: CartOrderInput): Promise<{ total: number }> {
+  const b = await backend();
+  // as the store's server writes it: "OSM (100 ml) × 2 + SCARLET (50 ml)"
+  const name = o.items.map((i) => `${displayName(i.product)}${itemSize(i) && !i.pack ? ` (${itemSize(i)})` : ""}${i.qty > 1 ? ` × ${i.qty}` : ""}`).join(" + ");
+  if (b) {
+    const { placeCartOrder } = await import("./cart-order");
+    return placeCartOrder({
+      items: o.items.map((i) => ({
+        slug: i.product.slug,
+        ml: i.product.size_options[i.optionIndex]?.ml ?? null,
+        qty: i.qty,
+        ...(i.pack?.length ? { scents: i.pack.map(packLine) } : {}),
+      })),
+      description: name, total: o.total, payment_method: o.payment_method, coupon_code: o.coupon_code,
+    });
+  }
+  const first = o.items[0].product;
+  return createOrder(email, {
+    product_id: first.id, product_slug: first.slug, product_name: name, product_image: first.image_url,
+    size_label: `${unitsIn(o.items)} items`, pack_scents: null,
+    price: o.price, discount: o.discount, shipping: o.shipping, total: o.total, payment_method: o.payment_method, coupon_code: o.coupon_code,
+  });
 }
 
 /** The signed-in customer's orders, newest first, with courier tracking. */

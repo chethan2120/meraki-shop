@@ -24,7 +24,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     // Anchors on the same page glide there. The gap under the header comes from each
     // target's CSS scroll-margin, which Lenis reads, so no extra offset is added here.
-    const l = new Lenis({ lerp: 0.085, wheelMultiplier: 0.95, smoothWheel: true, anchors: { duration: 1.2 } });
+    const l = new Lenis({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true, anchors: { duration: 1.2 } });
     setLenis(l);
     const loop = (t: number) => {
       l.raf(t);
@@ -40,8 +40,11 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
 
   // Back and Forward keep the place the visitor was at, so mark those navigations.
   const popped = useRef(false);
+  const shownPath = useRef(pathname);
+  useEffect(() => { shownPath.current = pathname; }, [pathname]);
   useEffect(() => {
-    const onPop = () => (popped.current = true);
+    // Back within one page (an anchor, a perfume opened on /perfume) is not a new page: nothing to keep
+    const onPop = () => { popped.current = window.location.pathname !== shownPath.current; };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);

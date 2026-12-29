@@ -287,7 +287,7 @@ function OrderCard({ order: o, delay = 0, compact }: { order: Order; delay?: num
               <p className="text-[0.6rem] font-semibold uppercase tracking-[0.24em] text-muted">Order {o.order_number}</p>
               <StatusTag status={o.status} />
             </div>
-            <p className="name-caps mt-2.5 truncate text-[1.05rem] sm:text-[1.2rem]">{o.product_name}</p>
+            <p className="name-caps mt-2.5 line-clamp-3 text-[1.05rem] leading-snug [overflow-wrap:anywhere] sm:text-[1.2rem]">{o.product_name}</p>
             <p className="mt-1 text-[0.82rem] text-muted">{[o.size_label, when(o.created_at)].filter(Boolean).join(" · ")}</p>
             {o.pack_scents?.length ? <p className="mt-1 text-[0.78rem] leading-snug text-ink-soft">{packText(o.pack_scents)}</p> : null}
           </div>

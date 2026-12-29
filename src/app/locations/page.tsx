@@ -93,7 +93,7 @@ export default async function LocationsPage() {
       {/* The map */}
       <section className="container-lux pt-24 md:pt-32" aria-label="Map of the store's location">
         <MapFrame src={business.mapEmbed} title="Map: Meraki Blends, 76 Hill Road, Ramnagar, Nagpur">
-          <div className="pointer-events-auto absolute bottom-6 left-6 hidden max-w-xs border border-line bg-paper/95 p-7 backdrop-blur-sm sm:block lg:bottom-9 lg:left-9">
+          <div className="pointer-events-auto absolute bottom-6 left-6 hidden max-w-xs border border-line bg-paper p-7 sm:block lg:bottom-9 lg:left-9">
             <span aria-hidden className="stripes mb-6 block h-[6px] w-12 [--stripe:2px]" />
             <p className="name-caps text-[0.95rem]">{business.name}</p>
             <address className="mt-3 text-[0.9rem] not-italic leading-relaxed text-ink-soft">

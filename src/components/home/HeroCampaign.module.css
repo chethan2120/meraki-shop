@@ -95,7 +95,7 @@
   transform: none;
 }
 .scene[data-state="under"] .photo { transition: none; }
-.intro .scene[data-state="on"] .photo { animation: settle 2.6s var(--ease-lux) both; }
+.intro .scene[data-state="on"] .photo { animation: settle 2.6s var(--ease-lux) backwards; }
 
 .img { object-fit: cover; }
 
@@ -179,7 +179,7 @@
 .printSecond {
   display: none;
   aspect-ratio: var(--r2);
-  transform: translate3d(0, 1.4rem, 0);
+  transform: translateY(1.4rem);
   transition: transform 2.2s var(--ease-lux);
 }
 .scene[data-state="on"] .printSecond,
@@ -205,7 +205,7 @@
 
 .reveal {
   opacity: 0;
-  transform: translate3d(0, 0.85rem, 0);
+  transform: translateY(0.85rem);
   transition: opacity 0.4s var(--ease-lux), transform 0.4s var(--ease-lux);
 }
 .scene[data-state="on"] .reveal {
@@ -216,7 +216,7 @@
     transform 1.1s var(--ease-lux) calc(0.3s + var(--d, 0) * 0.08s);
 }
 .intro .scene[data-state="on"] .reveal {
-  animation: rise 1s var(--ease-lux) both;
+  animation: rise 1s var(--ease-lux) backwards;
   animation-delay: calc(0.12s + var(--d, 0) * 0.08s);
 }
 
@@ -535,7 +535,7 @@
   to { transform: none; }
 }
 @keyframes rise {
-  from { opacity: 0; transform: translate3d(0, 0.85rem, 0); }
+  from { opacity: 0; transform: translateY(0.85rem); }
   to { opacity: 1; transform: none; }
 }
 @keyframes fill {

@@ -16,7 +16,7 @@ export function WishHeart({ product, className, size = 18 }: { product: Product;
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); toggleWish(product); }}
       aria-pressed={on}
       aria-label={on ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-      className={clsx("grid place-items-center bg-paper/80 backdrop-blur transition-colors duration-500 hover:bg-paper", on ? "text-burgundy" : "text-ink", className)}
+      className={clsx("grid place-items-center bg-paper/90 transition-colors duration-500 hover:bg-paper", on ? "text-burgundy" : "text-ink", className)}
     >
       <motion.span key={String(on)} initial={{ scale: on ? 0.4 : 1 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }}>
         <HeartIcon size={size} filled={on} />

@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import {
   BACKEND_LIVE, getCurrentAccount, loadShippingSettings, localStore, onAccountChange, saveProfile, signOut as endSession, type Account,
 } from "./api";
+import { lineKey, lineMax, readLines, resolveCart, toLine, unitsIn, type CartItem, type CartLine, type CheckoutItem } from "./cart";
 import type { PackScent, Product, Profile, ShippingSettings } from "./types";
 import { addWishes, loadWishlist, removeWish } from "./wishlist";
 
@@ -30,7 +31,6 @@ interface StoreValue {
   wishlist: string[];
   isWished: (id: string) => boolean;
   toggleWish: (p: Product, opts?: { silent?: boolean }) => boolean;
-  addWish: (p: Product) => void;
 
   toasts: Toast[];
   toast: (t: Omit<Toast, "id">) => void;
@@ -44,9 +44,20 @@ interface StoreValue {
   chatIntent: ChatIntent;
   openChat: (intent?: ChatIntent) => void;
   closeChat: () => void;
-  /** What Buy now opened: the product, its size, and for a minis pack the perfumes chosen for it. */
-  checkout: { product: Product; optionIndex: number; pack?: PackScent[] } | null;
+
+  /** The cart, kept in this browser (see cart.ts). */
+  cart: CartItem[];
+  cartCount: number;
+  addToCart: (product: Product, optionIndex: number, pack?: PackScent[]) => void;
+  setCartQty: (key: string, qty: number) => void;
+  removeFromCart: (keys: string[]) => void;
+  cartOpen: boolean;
+  setCartOpen: (v: boolean) => void;
+
+  /** What checkout is open for: one product from Buy now, or the cart. */
+  checkout: { items: CheckoutItem[]; fromCart: boolean } | null;
   openCheckout: (product: Product, optionIndex: number, pack?: PackScent[]) => void;
+  checkoutItems: (items: CheckoutItem[], fromCart: boolean) => void;
   closeCheckout: () => void;
 }
 
@@ -70,6 +81,8 @@ export function StoreProvider({ products, shipping: fixedShipping, children }: {
   const [chatOpen, setChatOpen] = useState(false);
   const [chatIntent, setChatIntent] = useState<ChatIntent>(null);
   const [checkout, setCheckout] = useState<StoreValue["checkout"]>(null);
+  const [lines, setLines] = useState<CartLine[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
   const toastId = useRef(0);
 
   // Who is signed in: with the store's backend, its session (kept by Supabase in this browser, and
@@ -200,28 +213,65 @@ export function StoreProvider({ products, shipping: fixedShipping, children }: {
     return !has;
   }, [account, wishlist, setWish, toast, signInPrompt]);
 
-  const addWish = useCallback((p: Product) => {
-    if (!account) return signInPrompt();
-    if (!wishlist.includes(p.id)) setWish(p, true);
+  // The cart: read once the page is running (so the server's HTML and the first render agree), and kept in step
+  // with the shop's other open tabs.
+  useEffect(() => {
+    const read = () => setLines(readLines(localStore.get<unknown>("cart", [])));
+    read();
+    const other = (e: StorageEvent) => { if (e.key === "meraki:cart" || e.key === null) read(); };
+    window.addEventListener("storage", other);
+    return () => window.removeEventListener("storage", other);
+  }, []);
+  const cart = useMemo(() => resolveCart(lines, products), [lines, products]);
+  const cartCount = unitsIn(cart);
+  const writeCart = useCallback((next: CartLine[]) => {
+    setLines(next);
+    try {
+      localStore.set("cart", next);
+    } catch {
+      // storage is full or blocked: the cart still works until the page is closed
+    }
+  }, []);
+
+  const addToCart = useCallback((p: Product, optionIndex: number, pack?: PackScent[]) => {
+    const line = toLine(p, optionIndex, 1, pack);
+    const key = lineKey(line);
+    const has = lines.find((l) => lineKey(l) === key);
+    if (has && has.qty >= lineMax(p)) {
+      return toast({
+        title: "That is the most for now",
+        body: `Your cart already has ${has.qty} of these. For more, see bulk orders.`,
+        action: { label: "Bulk orders", href: "/bulk-orders" },
+      });
+    }
+    writeCart(has ? lines.map((l) => (l === has ? { ...l, qty: l.qty + 1 } : l)) : [...lines, line]);
+    const size = p.size_options[optionIndex]?.ml;
     toast({
-      title: "Saved to your wishlist",
-      body: "Tap the heart at the top to see everything you have saved.",
-      action: { label: "View wishlist", href: "/account#account-wishlist" },
+      title: "Added to your cart",
+      body: [p.pack_label ? `${p.name} (${p.pack_label})` : p.name, size && p.size_options.length > 1 ? `${size} ml` : null].filter(Boolean).join(", "),
+      action: { label: "View cart", onClick: () => setCartOpen(true) },
     });
-  }, [account, wishlist, setWish, toast, signInPrompt]);
+  }, [lines, writeCart, toast]);
+  const setCartQty = useCallback((key: string, qty: number) => {
+    writeCart(qty < 1 ? lines.filter((l) => lineKey(l) !== key) : lines.map((l) => (lineKey(l) === key ? { ...l, qty } : l)));
+  }, [lines, writeCart]);
+  const removeFromCart = useCallback((keys: string[]) => writeCart(lines.filter((l) => !keys.includes(lineKey(l)))), [lines, writeCart]);
+
+  const openCheckout = useCallback<StoreValue["openCheckout"]>((product, optionIndex, pack) => setCheckout({ items: [{ product, optionIndex, pack, qty: 1 }], fromCart: false }), []);
+  const checkoutItems = useCallback<StoreValue["checkoutItems"]>((items, fromCart) => { setCartOpen(false); setCheckout({ items, fromCart }); }, []);
+  const closeCheckout = useCallback(() => setCheckout(null), []);
 
   const value: StoreValue = {
     products, shipping, ready,
     account, setAccount, updateProfile, signOut,
-    wishlist, isWished: (id) => wishlist.includes(id), toggleWish, addWish,
+    wishlist, isWished: (id) => wishlist.includes(id), toggleWish,
     toasts, toast, dismissToast,
     searchOpen, setSearchOpen, menuOpen, setMenuOpen,
     chatOpen, chatIntent,
     openChat: (intent = "menu") => { setChatIntent(intent); setChatOpen(true); setMenuOpen(false); },
     closeChat: () => setChatOpen(false),
-    checkout,
-    openCheckout: (product, optionIndex, pack) => setCheckout({ product, optionIndex, pack }),
-    closeCheckout: () => setCheckout(null),
+    cart, cartCount, addToCart, setCartQty, removeFromCart, cartOpen, setCartOpen,
+    checkout, openCheckout, checkoutItems, closeCheckout,
   };
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

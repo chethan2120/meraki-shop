@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { getCategoryTiles, getProducts } from "@/lib/api";
 import { business } from "@/lib/data/site";
 
-const PAGES = ["/", "/shop", "/collections", "/why-miraki", "/bulk-orders", "/story", "/locations", "/contact", "/refund-policy", "/privacy-policy", "/terms"];
+const PAGES = ["/", "/shop", "/perfume", "/collections", "/why-miraki", "/bulk-orders", "/story", "/locations", "/contact", "/refund-policy", "/privacy-policy", "/terms"];
 
 /** Every public page, each product on sale, and the admin's active product-list categories. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

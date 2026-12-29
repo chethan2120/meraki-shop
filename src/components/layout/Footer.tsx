@@ -10,6 +10,7 @@ const cols = [
   {
     title: "Shop",
     links: [
+      { label: "All perfumes", href: "/perfume" },
       { label: "Perfume for him", href: "/shop?collection=men" },
       { label: "Perfume for her", href: "/shop?collection=women" },
       { label: "Minis", href: "/shop?type=minis" },

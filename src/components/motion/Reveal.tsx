@@ -29,17 +29,17 @@ export function Rail({
 
 /** Fades and lifts content into view once, as it scrolls in (or as its Rail does). */
 export function Reveal({
-  children, delay = 0, y = 28, className, as = "div", amount = 0.25, blur = false,
-}: { children: ReactNode; delay?: number; y?: number; className?: string; as?: "div" | "section" | "li" | "span" | "p"; amount?: number; blur?: boolean }) {
+  children, delay = 0, y = 28, className, as = "div", amount = 0.25,
+}: { children: ReactNode; delay?: number; y?: number; className?: string; as?: "div" | "section" | "li" | "span" | "p"; amount?: number }) {
   const startShown = useReduceAtMount();
   const rail = useContext(RailCtx);
   const railSeen = useInView(rail ?? NO_RAIL, { once: true, amount: 0.15 });
   const M = motion[as] as typeof motion.div;
-  const shown = { opacity: 1, y: 0, filter: "blur(0px)" };
+  const shown = { opacity: 1, y: 0 };
   return (
     <M
       className={className}
-      initial={startShown ? false : { opacity: 0, y, filter: blur ? "blur(5px)" : "blur(0px)" }}
+      initial={startShown ? false : { opacity: 0, y }}
       {...(rail ? { animate: railSeen ? shown : undefined } : { whileInView: shown, viewport: { once: true, amount } })}
       transition={{ duration: 1.2, delay, ease }}
     >

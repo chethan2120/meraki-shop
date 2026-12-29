@@ -218,7 +218,7 @@ export function typedTurn(raw: string, ctx: Ctx): Turn | null {
     if (her !== him) return giftTurn(her ? "her" : "him", ctx);
     return stepTurn("gifts", ctx);
   }
-  if (RX.buy.test(t)) return say({ text: `Open the product, choose a size (for a minis pack, choose its perfumes) and press Buy now.${c.cod ? ` ${c.cod}` : ""}` });
+  if (RX.buy.test(t)) return say({ text: `Open the product, choose a size (for a minis pack, choose its perfumes) and press Buy now, or Add to cart to keep looking.${c.cod ? ` ${c.cod}` : ""}` });
   if (RX.sizes.test(t)) return say({ text: c.sizes, actions: [{ label: "Perfumes", href: "/shop?type=perfume" }, { label: "Minis", href: "/shop?type=minis" }] });
   if (RX.hours.test(t))
     return say({ text: c.hours, actions: [{ label: "Store details", href: "/locations" }] });

@@ -38,7 +38,7 @@ export function SplitText({
             <Fragment key={i}>
               <span className="inline-block overflow-hidden pb-[0.14em] -mb-[0.14em] align-bottom">
                 <motion.span
-                  className={clsx("inline-block will-change-transform", isItalic && "italic-accent")}
+                  className={clsx("inline-block", isItalic && "italic-accent")}
                   variants={{
                     hidden: { y: "108%" },
                     show: { y: "0%", transition: { duration: 1.15, ease: [0.22, 1, 0.36, 1] } },

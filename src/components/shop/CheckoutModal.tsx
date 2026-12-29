@@ -6,8 +6,9 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import { shippingCopy, useStore } from "@/lib/store";
-import { BACKEND_LIVE, checkoutMissingFields, createOrder, validateCoupon } from "@/lib/api";
-import { displayName, formatAmount, formatPrice, optionLabel, sizeLabel } from "@/lib/catalog";
+import { BACKEND_LIVE, checkoutMissingFields, createCartOrder, createOrder, validateCoupon } from "@/lib/api";
+import { itemSize, lineKey, subtotalOf, toLine, unitPrice, unitsIn, type CheckoutItem } from "@/lib/cart";
+import { displayName, formatAmount, formatPrice } from "@/lib/catalog";
 import { lookFor } from "@/lib/data/style";
 import type { Coupon, Profile } from "@/lib/types";
 import { CloseIcon, CheckIcon, ShieldIcon, CashIcon } from "../ui/Icons";
@@ -30,14 +31,14 @@ const roundPaise = (n: number) => Math.round(n * 100) / 100;
 type Phase = "form" | "paying" | "done" | "failed" | "signed-out" | "size-off";
 
 /**
- * Buy now: one product, quantity 1, on a square paper sheet with the label's stripe along its top.
+ * Checkout for one product (Buy now) or for the whole cart, on a square paper sheet with the label's stripe along its top.
  *
  * Paying needs an account (the store's server refuses an order without a signed-in customer). A
  * signed-out visitor's choice is kept while they sign in (pendingCheckout.ts), and checkout opens
- * again with it on the product's page when they come back.
+ * again with it on the same page when they come back.
  */
 export function CheckoutModal() {
-  const { checkout, closeCheckout, openCheckout, account, ready, products, updateProfile, shipping } = useStore();
+  const { checkout, closeCheckout, checkoutItems, account, ready, products, updateProfile, shipping } = useStore();
   const pathname = usePathname();
   const lenis = useLenis();
   const open = !!checkout;
@@ -45,14 +46,17 @@ export function CheckoutModal() {
   // back from signing in: reopen checkout with the kept choice
   useEffect(() => {
     if (!ready || !account || checkout) return;
-    const slug = pathname.match(/^\/product\/([^/]+)/)?.[1];
-    const kept = slug ? takePendingCheckout(decodeURIComponent(slug)) : null;
-    const product = kept && products.find((x) => x.slug === kept.slug);
-    if (kept && product) openCheckout(product, kept.optionIndex, kept.pack);
-  }, [ready, account, checkout, pathname, products, openCheckout]);
+    const kept = takePendingCheckout(pathname);
+    if (!kept) return;
+    const items = kept.items.flatMap(({ slug, ...rest }) => {
+      const product = products.find((x) => x.slug === slug);
+      return product ? [{ product, ...rest }] : [];
+    });
+    if (items.length) checkoutItems(items, kept.fromCart);
+  }, [ready, account, checkout, pathname, products, checkoutItems]);
 
   const keepAndSignIn = () => {
-    if (checkout) savePendingCheckout({ slug: checkout.product.slug, optionIndex: checkout.optionIndex, pack: checkout.pack });
+    if (checkout) keepCheckout(checkout, pathname);
     closeCheckout();
   };
 
@@ -64,7 +68,7 @@ export function CheckoutModal() {
     <AnimatePresence>
       {open && checkout && (
         <motion.div className="fixed inset-0 z-[95] flex items-end justify-center sm:items-center sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.45 }}>
-          <div className="absolute inset-0 bg-ink/35 backdrop-blur-[3px]" onClick={closeCheckout} />
+          <div className="absolute inset-0 bg-ink/45" onClick={closeCheckout} />
           <motion.div
             role="dialog" aria-modal aria-label="Checkout"
             data-lenis-prevent
@@ -86,7 +90,7 @@ export function CheckoutModal() {
                   <p className="mx-auto mt-4 max-w-xs text-sm text-muted">We&apos;ll bring you straight back here, with your choice kept.</p>
                 </div>
               ) : (
-                <CheckoutBody key={checkout.product.id + checkout.optionIndex + (checkout.pack ? packText(checkout.pack) : "")} shippingFree={shippingCopy(shipping).free} onProfile={updateProfile} />
+                <CheckoutBody key={checkout.items.map(keyOf).join()} shippingFree={shippingCopy(shipping).free} onProfile={updateProfile} />
               )}
             </div>
           </motion.div>
@@ -96,9 +100,15 @@ export function CheckoutModal() {
   );
 }
 
+/** Keeps what checkout was open for while the customer signs in. */
+function keepCheckout(c: { items: CheckoutItem[]; fromCart: boolean }, path: string) {
+  savePendingCheckout({ path, fromCart: c.fromCart, items: c.items.map((i) => ({ slug: i.product.slug, optionIndex: i.optionIndex, qty: i.qty, pack: i.pack })) });
+}
+const keyOf = (i: CheckoutItem) => lineKey(toLine(i.product, i.optionIndex, i.qty, i.pack));
+
 function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Profile) => Promise<void> }) {
   const store = useStore();
-  const { shipping, closeCheckout, signOut, toast } = store;
+  const { shipping, closeCheckout, signOut, toast, removeFromCart, setCartQty, cart } = store;
   // The sheet stays on screen for its closing animation after the store has cleared the checkout (and,
   // on sign-out, the account). Keep the last values so those last frames never read an empty checkout.
   const kept = useRef({ checkout: store.checkout!, account: store.account! });
@@ -107,11 +117,10 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
   const { checkout, account } = kept.current;
   const pathname = usePathname();
   const router = useRouter();
-  const p = checkout.product;
-  const opt = p.size_options[checkout.optionIndex];
-  const price = opt?.price_aed ?? p.price_aed;
-  const sizeText = opt ? optionLabel(opt, p.size_unit) : sizeLabel(p);
-  const pack = checkout.pack?.length ? checkout.pack : null; // a minis pack: the perfumes chosen for it
+  const { items } = checkout;
+  const units = unitsIn(items);
+  const single = units === 1 ? items[0] : null; // one bottle goes the store's usual way; more go as one cart order
+  const price = subtotalOf(items);
   const profile = account.profile;
   const copy = shippingCopy(shipping);
 
@@ -157,10 +166,21 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
     setNotice(null);
     try {
       // With the store's backend this opens Razorpay (or places the COD order) and resolves once it is paid or placed.
-      const order = await createOrder(account.email, {
-        product_id: p.id, product_slug: p.slug, product_name: displayName(p), product_image: p.image_url, size_label: sizeText, pack_scents: pack,
-        price, discount, shipping: fee, total, payment_method: method, coupon_code: coupon?.code ?? null,
-      });
+      const sums = { price, discount, shipping: fee, total, payment_method: method, coupon_code: coupon?.code ?? null };
+      const order = single
+        ? await createOrder(account.email, {
+            product_id: single.product.id, product_slug: single.product.slug, product_name: displayName(single.product), product_image: single.product.image_url,
+            size_label: itemSize(single), pack_scents: single.pack?.length ? single.pack : null, ...sums,
+          })
+        : await createCartOrder(account.email, { items, ...sums });
+      if (checkout.fromCart) {
+        // what was bought leaves the cart; one bottle of several bought on its own leaves the rest
+        if (single) {
+          const inCart = cart.find((c) => c.key === keyOf(single));
+          if (inCart && inCart.qty > 1) setCartQty(inCart.key, inCart.qty - 1);
+          else removeFromCart([keyOf(single)]);
+        } else removeFromCart(items.map(keyOf));
+      }
       // The server prices the order; if that differs from what was shown, say so.
       if (Math.abs(order.total - total) >= 0.01) setConfirmedTotal(order.total);
       setPhase("done");
@@ -169,7 +189,7 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
       if (err.dismissed) {
         // The customer closed Razorpay without paying: take them home and say so.
         closeCheckout();
-        toast({ title: "Payment cancelled", body: "You closed the payment window, so no order was placed. You can buy again anytime." });
+        toast({ title: "Payment cancelled", body: `You closed the payment window, so no order was placed. ${checkout.fromCart ? "Your cart is still here." : "You can buy again anytime."}` });
         router.push("/");
         return;
       }
@@ -224,7 +244,7 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
         <Link
           href={signInHref(pathname)}
           onClick={() => {
-            savePendingCheckout({ slug: checkout.product.slug, optionIndex: checkout.optionIndex, pack: checkout.pack });
+            keepCheckout(checkout, pathname);
             signOut(); // clears the ended session here too, so the sign-in page asks again
             closeCheckout();
           }}
@@ -235,16 +255,16 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
       </div>
     );
 
-  if (phase === "size-off")
+  if (phase === "size-off" && single)
     return (
       <div className="py-6 text-center">
         <h2 className="display t-3">This size isn’t online yet</h2>
         <p className="mt-4 text-ink-soft">
-          {displayName(p)} in {sizeText} can’t be bought online just yet. No payment was taken. Choose another size, or order this one on WhatsApp.
+          {displayName(single.product)} in {itemSize(single)} can’t be bought online just yet. No payment was taken. Choose another size, or order this one on WhatsApp.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <button onClick={closeCheckout} className="btn btn-primary">Choose another size</button>
-          <a href={waLink(`Hello Meraki Blends, I would like to order ${displayName(p)} in ${sizeText}.`)} target="_blank" rel="noopener noreferrer" className="btn btn-outline">Order on WhatsApp</a>
+          <a href={waLink(`Hello Meraki Blends, I would like to order ${displayName(single.product)} in ${itemSize(single)}.`)} target="_blank" rel="noopener noreferrer" className="btn btn-outline">Order on WhatsApp</a>
         </div>
       </div>
     );
@@ -258,23 +278,25 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
       </div>
     );
 
-  const tint = lookFor(p.slug).tint;
-
   return (
     <div>
       <p className="eyebrow pr-14">Checkout</p>
-      <h2 className="display mt-3 pr-14 text-[clamp(1.7rem,3vw,2.2rem)] leading-[1.1]">Buy now: {displayName(p)}</h2>
+      <h2 className="display mt-3 pr-14 text-[clamp(1.7rem,3vw,2.2rem)] leading-[1.1]">{single ? `Buy now: ${displayName(single.product)}` : `Your cart: ${units} items`}</h2>
 
-      <div className="mt-7 flex items-center gap-4 border-y border-line py-4">
-        <SmartImage src={p.image_url} alt={displayName(p)} sizes="80px" tone={tint} className="h-20 w-16 shrink-0" />
-        <div className="min-w-0 flex-1">
-          <p className="name-caps truncate text-[0.92rem]">{displayName(p)}</p>
-          {sizeText && <p className="mt-1 text-sm text-muted">Size: {sizeText}</p>}
-          {pack && <p className="mt-1 text-sm leading-snug text-muted">Perfumes: <span className="text-ink-soft">{packText(pack)}</span></p>}
-          <p className="text-sm text-muted">Quantity 1</p>
-        </div>
-        <p className="font-display text-[1.25rem] tabular-nums text-ink">{formatPrice(price)}</p>
-      </div>
+      <ul className="mt-7 border-y border-line">
+        {items.map((i) => (
+          <li key={keyOf(i)} className="flex items-center gap-4 border-b border-line py-4 last:border-b-0">
+            <SmartImage src={i.product.image_url} alt={displayName(i.product)} sizes="80px" tone={lookFor(i.product.slug).tint} className="h-20 w-20 shrink-0" />
+            <div className="min-w-0 flex-1">
+              <p className="name-caps truncate text-[0.92rem]">{displayName(i.product)}</p>
+              {itemSize(i) && <p className="mt-1 text-sm text-muted">Size: {itemSize(i)}</p>}
+              {i.pack && <p className="mt-1 text-sm leading-snug text-muted">Perfumes: <span className="text-ink-soft">{packText(i.pack)}</span></p>}
+              <p className="text-sm text-muted">Quantity {i.qty}</p>
+            </div>
+            <p className="font-display text-[1.25rem] tabular-nums text-ink">{formatPrice(unitPrice(i) * i.qty)}</p>
+          </li>
+        ))}
+      </ul>
 
       {/* Ship to */}
       <section className="border-b border-line py-6">
@@ -333,7 +355,7 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
 
       {/* Summary */}
       <dl className="space-y-2 border-t border-ink pt-5 text-[0.95rem]">
-        <Row k="Product price" v={formatAmount(price)} />
+        <Row k={single ? "Product price" : `Products (${units})`} v={formatAmount(price)} />
         {coupon && <Row k={`Discount (${coupon.percent_off}% off)`} v={`− ${formatAmount(discount)}`} />}
         <Row k="Shipping" v={fee ? formatAmount(fee) : "Free"} />
         <div className="flex items-baseline justify-between border-t border-line pt-4">
