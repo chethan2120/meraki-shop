@@ -37,7 +37,7 @@ const aiEnabled = () =>
     .catch(() => false));
 
 export function ChatAssistant() {
-  const { chatOpen, chatIntent, openChat, closeChat, products, shipping, searchOpen, checkout } = useStore();
+  const { chatOpen, chatIntent, openChat, closeChat, products, shipping, searchOpen, checkout, viewing } = useStore();
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [chips, setChips] = useState<Chip[]>([]);
   const [typing, setTyping] = useState(false);
@@ -70,10 +70,10 @@ export function ChatAssistant() {
   const reduce = !!useReducedMotion();
   const copy = chatCopy(shipping);
   const pathname = usePathname();
-  const onProduct = pathname.startsWith("/product/");
+  const onProduct = pathname.startsWith("/product/") || !!viewing; // or a perfume opened in the shop
   const pageProduct = useMemo(
-    () => (onProduct ? products.find((p) => `/product/${p.slug}` === pathname) ?? null : null),
-    [onProduct, pathname, products],
+    () => viewing ?? (onProduct ? products.find((p) => `/product/${p.slug}` === pathname) ?? null : null),
+    [viewing, onProduct, pathname, products],
   );
   const examples = useMemo(() => exampleQuestions(products), [products]);
   const bySlug = useMemo(() => new Map(products.map((p) => [p.slug, p])), [products]);

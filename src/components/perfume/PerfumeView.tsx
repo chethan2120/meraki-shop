@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { bottleCutout, scentKey } from "@/lib/data/scents";
+import { scentKey } from "@/lib/catalog";
+import { bottleCutout } from "@/lib/data/scents";
 import type { Product } from "@/lib/types";
 import { useLenis } from "../motion/SmoothScroll";
 import { Characters } from "./Characters";

@@ -16,7 +16,7 @@ import { SmartImage } from "../ui/SmartImage";
 import { packText } from "./PackPicker";
 import { PreviewNote } from "../ui/PreviewNote";
 import { waLink } from "@/lib/data/site";
-import { savePendingCheckout, signInHref, takePendingCheckout } from "@/lib/pendingCheckout";
+import { savePendingCheckout, signInFromHere, takePendingCheckout } from "@/lib/pendingCheckout";
 import { useLenis } from "../motion/SmoothScroll";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -86,7 +86,7 @@ export function CheckoutModal() {
                   <span className="mx-auto mb-6 grid h-14 w-14 place-items-center border border-gold/40 bg-gold-pale/60 text-gold-deep"><ShieldIcon size={24} /></span>
                   <h2 className="display t-3">Account required</h2>
                   <p className="mx-auto mt-4 max-w-sm text-ink-soft">To buy on Meraki Blends you need a free account. We use it for secure checkout, your delivery address, and order history after payment.</p>
-                  <Link href={signInHref(pathname)} onClick={keepAndSignIn} className="btn btn-primary mt-8">Sign in or create account</Link>
+                  <Link href={signInFromHere()} onClick={keepAndSignIn} className="btn btn-primary mt-8">Sign in or create account</Link>
                   <p className="mx-auto mt-4 max-w-xs text-sm text-muted">We&apos;ll bring you straight back here, with your choice kept.</p>
                 </div>
               ) : (
@@ -242,7 +242,7 @@ function CheckoutBody({ onProfile }: { shippingFree: boolean; onProfile: (p: Pro
         <h2 className="display t-3">Please sign in again</h2>
         <p className="mx-auto mt-4 max-w-sm text-ink-soft">Your session has ended, so nothing was charged. Sign in and we&apos;ll bring you back to finish this order.</p>
         <Link
-          href={signInHref(pathname)}
+          href={signInFromHere()}
           onClick={() => {
             keepCheckout(checkout, pathname);
             signOut(); // clears the ended session here too, so the sign-in page asks again

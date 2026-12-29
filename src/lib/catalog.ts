@@ -90,6 +90,8 @@ export const SORT_OPTIONS = [
 export const slugify = (s: string) =>
   s.toLowerCase().replace(/&/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+/** The word a perfume goes by in an address: MIDNIGHT SAFFRON → "midnight-saffron". */
+export const scentKey = (p: Product) => slugify(p.name);
 export const familySlug = (p: Product) => (productType(p) === "perfume" ? slugify(p.category) : null);
 export const skinSlug = (p: Product) => (productType(p) === "soaps" && p.concentration ? slugify(p.concentration) : null);
 

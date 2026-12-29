@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { AnimatePresence, LayoutGroup, motion } from "motion/react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import { useStore } from "@/lib/store";
 import {
@@ -10,7 +10,14 @@ import {
   byType, facetCount, filterProducts, isLiveType, parseShopQuery, queryToString, shopHeading, sortProducts,
   type FilterKey, type ProductType, type ShopQuery,
 } from "@/lib/catalog";
+import { bottleCutout, lineUp } from "@/lib/data/scents";
+import { ShopLine } from "../perfume/ShopLine";
+import { openingSize } from "../perfume/parts";
 import { ProductCard, ProductCardSkeleton } from "./ProductCard";
+import { ProductDetail } from "./ProductDetail";
+import { ProductMore } from "./ProductMore";
+import { useLineAbove } from "./useLineAbove";
+import { useOpenScent } from "./useOpenScent";
 import { Breadcrumb } from "../ui/Breadcrumb";
 import { SplitText } from "../motion/SplitText";
 import { Reveal } from "../motion/Reveal";
@@ -36,13 +43,25 @@ function labelFor(key: FilterKey, value: string) {
 }
 
 export function ShopView() {
-  const { products, ready } = useStore();
+  const { products, ready, setViewing } = useStore();
   const params = useSearchParams();
-  const router = useRouter();
   const lenis = useLenis();
   const urlQuery = useMemo(() => parseShopQuery(new URLSearchParams(params.toString())), [params]);
   const [q, setQ] = useState<ShopQuery>(urlQuery);
   const [drawer, setDrawer] = useState(false);
+  const { line, ticking } = useLineAbove(urlQuery);
+
+  // the line-up above the shop: a bottle opened there has its details in place of the shop, until it is closed
+  const bottles = useMemo(() => lineUp(products).filter((p) => bottleCutout(p)), [products]);
+  const scent = useOpenScent(bottles);
+  const opened = bottles[scent.at] ?? null;
+  const [size, setSize] = useState<{ slug: string; sel: number } | null>(null);
+  const sel = !opened ? 0 : size?.slug === opened.slug ? size.sel : openingSize(opened);
+  const onSel = (i: number) => opened && setSize({ slug: opened.slug, sel: i });
+  useEffect(() => {
+    setViewing(opened);
+    return () => setViewing(null);
+  }, [opened, setViewing]);
 
   // URL is the source of truth; follow it on back/forward and on links into the shop.
   useEffect(() => setQ(urlQuery), [urlQuery]);
@@ -57,7 +76,11 @@ export function ShopView() {
 
   const commit = (next: ShopQuery) => {
     setQ(next);
-    router.replace(`/shop${queryToString(next)}`, { scroll: false });
+    ticking(next);
+    chose.current = true;
+    // Only the address changes: every product is here already. (router.replace would ask the server again, and Next.js 15
+    // then shows the loading outline and jumps to the top of the page, whatever `scroll` says.)
+    window.history.replaceState(null, "", `/shop${queryToString(next)}`);
   };
 
   const toggle = (key: FilterKey, value: string) => {
@@ -69,6 +92,19 @@ export function ShopView() {
     commit({ ...q, type: t ? [t] : [], collection: [], family: [], skin: [], style: [], price: [], q: "" });
 
   const list = useMemo(() => sortProducts(filterProducts(products, q), q.sort), [products, q]);
+
+  // a filter or sort chosen from far down the list: glide up to where the results start
+  const results = useRef<HTMLDivElement>(null);
+  const chose = useRef(false);
+  useEffect(() => {
+    if (!chose.current) return;
+    chose.current = false;
+    const el = results.current;
+    if (!el || el.getBoundingClientRect().top >= 0) return;
+    if (lenis) lenis.scrollTo(el, { duration: 0.9, force: true });
+    else el.scrollIntoView();
+  }, [list, lenis]);
+
   const heading = shopHeading(q);
   const active = GROUPS.flatMap((g) => (q[g.key] as string[]).map((v) => ({ key: g.key, value: v })));
   const status: "loading" | "error" | "ok" = !ready && products.length === 0 ? "loading" : products.length === 0 ? "error" : "ok";
@@ -81,6 +117,15 @@ export function ShopView() {
 
   return (
     <>
+      {(line || opened) && status === "ok" && (
+        <ShopLine perfumes={bottles} open={scent.at} onOpen={scent.open} onClose={scent.close} sel={sel} onSel={onSel} />
+      )}
+      {opened ? (
+        <div id="details" key={opened.slug}>
+          <ProductDetail product={opened} size={{ sel, onSel }} heading="h2" />
+          <ProductMore product={opened} all={products} />
+        </div>
+      ) : <>
       {/* Masthead: the title, its count, and the shop's four houses as an index */}
       <section className="relative">
         <div className="container-lux pt-8 md:pt-12">
@@ -148,7 +193,7 @@ export function ShopView() {
           </div>
         </aside>
 
-        <div className="min-w-0">
+        <div ref={results} className="min-w-0 scroll-mt-32">
           {/* Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
             <div className="flex items-center gap-4">
@@ -253,7 +298,7 @@ export function ShopView() {
                       exit={{ opacity: 0, scale: 0.96 }}
                       transition={{ duration: 0.8, ease, delay: Math.min(i, 8) * 0.04 }}
                     >
-                      <ProductCard product={p} actions priority={i < 3} sizes="(max-width: 1024px) 50vw, 28vw" />
+                      <ProductCard product={p} actions priority={!line && i < 3} sizes="(max-width: 1024px) 50vw, 28vw" />
                     </motion.li>
                   ))}
                 </AnimatePresence>
@@ -262,6 +307,8 @@ export function ShopView() {
           </div>
         </div>
       </div>
+
+      </>}
 
       {/* Phone filter panel: a full-height paper sheet */}
       <AnimatePresence>

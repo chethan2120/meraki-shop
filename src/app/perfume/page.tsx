@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getProducts } from "@/lib/api";
 import { byType, packSize } from "@/lib/catalog";
+import { lineUp } from "@/lib/data/scents";
 import { PerfumeView } from "@/components/perfume/PerfumeView";
 import { StillChoosing } from "@/components/perfume/StillChoosing";
 
@@ -13,14 +14,11 @@ export const metadata: Metadata = {
 
 export default async function PerfumePage() {
   const products = await getProducts();
-  const all = byType(products, "perfume");
-  // for her, then for him (then any for everyone), as they stand in the line
-  const perfumes = [...all.filter((p) => p.collection === "women"), ...all.filter((p) => p.collection === "men"), ...all.filter((p) => p.collection !== "women" && p.collection !== "men")];
   const minis = byType(products, "minis").sort((a, b) => (packSize(b) ?? 0) - (packSize(a) ?? 0))[0];
 
   return (
     <>
-      <PerfumeView perfumes={perfumes} />
+      <PerfumeView perfumes={lineUp(products)} />
       {minis && <StillChoosing minis={minis} />}
     </>
   );

@@ -14,13 +14,13 @@ import { WhatsAppIcon } from "../ui/Icons";
  * to send; on a product page the message names that product. Hidden while the chat panel is open.
  */
 export function WhatsAppButton() {
-  const { chatOpen, products } = useStore();
+  const { chatOpen, products, viewing } = useStore();
   const reduce = useReducedMotion();
   const pathname = usePathname();
-  const onProduct = pathname.startsWith("/product/");
+  const onProduct = pathname.startsWith("/product/") || !!viewing; // or a perfume opened in the shop
   const product = useMemo(
-    () => (onProduct ? products.find((p) => `/product/${p.slug}` === pathname) ?? null : null),
-    [onProduct, pathname, products],
+    () => viewing ?? (onProduct ? products.find((p) => `/product/${p.slug}` === pathname) ?? null : null),
+    [viewing, onProduct, pathname, products],
   );
   if (chatOpen) return null;
   return (

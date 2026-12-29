@@ -33,16 +33,21 @@ const curtain = [0.76, 0, 0.24, 1] as const;
  * there is one, then the long description beside the campaign picture or film, and At a glance.
  * A perfume opens on its 100 ml size (the option at its listed price), with 50 ml beside it; a
  * minis pack asks which perfumes go in it, and Buy now waits until the pack is full.
+ * Under the stage at the top of the shop the chosen `size` is shared with it, and the name there is the page's `heading`.
  */
-export function ProductDetail({ product: p }: { product: Product }) {
+export function ProductDetail({ product: p, size: shared, heading = "h1" }: {
+  product: Product; size?: { sel: number; onSel: (i: number) => void }; heading?: "h1" | "h2";
+}) {
   const { openCheckout, addToCart, shipping, products } = useStore();
   const copy = shippingCopy(shipping);
   const type = productType(p);
   const sized = hasSizes(p);
-  const [sel, setSel] = useState(() => {
+  const [ownSel, setOwnSel] = useState(() => {
     const idx = p.size_options.findIndex((o) => o.price_aed === p.price_aed);
     return idx >= 0 ? idx : 0;
   });
+  const sel = shared ? shared.sel : ownSel;
+  const setSel = shared ? shared.onSel : setOwnSel;
   const price = sized ? p.size_options[sel].price_aed : p.price_aed;
   const soldOut = p.stock_qty <= 0;
   const info = parseShort(p);
@@ -182,7 +187,7 @@ export function ProductDetail({ product: p }: { product: Product }) {
                 {soldOut && <span className="tag !bg-ink !text-paper">Sold out</span>}
               </Reveal>
 
-              <SplitText as="h1" text={p.name} immediate delay={0.1} className={clsx("name-caps mt-5 leading-[1.04] tracking-[0.06em]", nameSize)} />
+              <SplitText as={heading} text={p.name} immediate delay={0.1} className={clsx("name-caps mt-5 leading-[1.04] tracking-[0.06em]", nameSize)} />
               {p.pack_label && (
                 <Reveal delay={0.2}><p className="mt-3 text-[0.66rem] font-bold uppercase tracking-[0.28em] text-gold-deep">{p.pack_label}</p></Reveal>
               )}

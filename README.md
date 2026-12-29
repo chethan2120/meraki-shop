@@ -93,7 +93,11 @@ Preview deployments get their own address each time, which Google does not accep
 
 ## Perfume page
 
+**Hidden from the header for now** (29 December 2026; it may be deleted later). The page still works at `/perfume`, and the footer's "All perfumes" and the empty cart's button still lead to it. The line-up in Shop all uses the same parts (`ScentStage`, `parts.tsx`, `stage.module.css`, `scents.ts`), so keep those when the page goes.
+
 `/perfume` lines up every perfume. Choosing a bottle opens it on the same page: its notes on fine lines, a pill that turns them to "Who is it for?", both sizes with their prices, Add to cart, Buy now and the wishlist. The open perfume is in the address (`/perfume?scent=osm`), so it can be shared, and Back closes it. Below, each perfume has a card with the kind of person it suits.
+
+The same line-up stands at the top of **Shop all** (`/shop`). There a bottle opens in place, in the same tab and still in the shop: that bottle alone on the stage, and below it, instead of the product list, the same details as its product page (both come from `ProductDetail` and `ProductMore`, so they cannot differ, and a size chosen in one is chosen in the other). The open perfume is in the shop's address (`/shop?scent=osm`, `useOpenScent.ts`); "All twelve", Escape and Back return to the shop. Links to a part of the shop (For him, For her, Minis, a search) open straight on their products, without the line-up; filters ticked on the page never add or remove it (`useLineAbove.ts`).
 
 The bottles are the shop's own product photos with the background taken away: `public/images/cutouts/<slug>.webp`, 640 × 960, transparent, the bottle centred and standing on the bottom edge. A perfume added in the admin has no such picture, so it shows among the cards but not in the line-up until one is added (then run `npm run images`). Its words come from `src/lib/data/scents.ts`, or from its own notes and "Vibe" and "Best For" line when it isn't listed there.
 

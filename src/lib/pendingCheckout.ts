@@ -46,6 +46,9 @@ export function takePendingCheckout(path: string): PendingCheckout | null {
 /** The sign-in page, set to come back to `next` (a page of this site) afterwards. */
 export const signInHref = (next: string) => `/account/login?next=${encodeURIComponent(next)}`;
 
+/** The same, back to exactly this page: the perfume opened in the shop and its filters too. Only for parts shown after a click. */
+export const signInFromHere = () => signInHref(window.location.pathname + window.location.search);
+
 /** Where to go after signing in: the page in `?next=` if it is one of this site's, else My account. */
 export function nextAfterSignIn(): string {
   if (typeof window === "undefined") return "/account";

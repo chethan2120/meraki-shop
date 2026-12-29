@@ -40,6 +40,9 @@ interface StoreValue {
   setSearchOpen: (v: boolean) => void;
   menuOpen: boolean;
   setMenuOpen: (v: boolean) => void;
+  /** The perfume opened at the top of the shop, so the chat and WhatsApp buttons know it as they do on its product page. */
+  viewing: Product | null;
+  setViewing: (p: Product | null) => void;
   chatOpen: boolean;
   chatIntent: ChatIntent;
   openChat: (intent?: ChatIntent) => void;
@@ -78,6 +81,7 @@ export function StoreProvider({ products, shipping: fixedShipping, children }: {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [viewing, setViewing] = useState<Product | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
   const [chatIntent, setChatIntent] = useState<ChatIntent>(null);
   const [checkout, setCheckout] = useState<StoreValue["checkout"]>(null);
@@ -94,8 +98,11 @@ export function StoreProvider({ products, shipping: fixedShipping, children }: {
       .then((a) => { if (alive) setAccountState(a); }, () => {})
       .finally(() => { if (alive) setReady(true); });
     const stop = onAccountChange((a) => setAccountState(a));
+    // a heart pressed in another open tab (each perfume opens in its own) shows here too
+    const other = (e: StorageEvent) => { if (e.key === "meraki:wishlists") setWishMap(localStore.get<Record<string, string[]>>("wishlists", {})); };
+    window.addEventListener("storage", other);
     void loadShippingSettings().then((s) => { if (alive && s) setLiveShipping(s); });
-    return () => { alive = false; stop(); };
+    return () => { alive = false; stop(); window.removeEventListener("storage", other); };
   }, []);
 
   const setAccount = useCallback((a: Account | null) => {
@@ -267,6 +274,7 @@ export function StoreProvider({ products, shipping: fixedShipping, children }: {
     wishlist, isWished: (id) => wishlist.includes(id), toggleWish,
     toasts, toast, dismissToast,
     searchOpen, setSearchOpen, menuOpen, setMenuOpen,
+    viewing, setViewing,
     chatOpen, chatIntent,
     openChat: (intent = "menu") => { setChatIntent(intent); setChatOpen(true); setMenuOpen(false); },
     closeChat: () => setChatOpen(false),

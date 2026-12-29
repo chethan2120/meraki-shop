@@ -20,8 +20,8 @@
     linear-gradient(180deg, #fffdf9 0%, #fbf5ec 58%, #f2e8d9 100%);
 }
 
-/* the chosen perfume's own colour, faded in over the ground */
-.wash { position: absolute; inset: 0; z-index: -1; }
+/* the chosen perfume's own colour, faded in over the ground: a halo behind the bottle, and a little on the floor */
+.wash { position: absolute; inset: 0; z-index: -1; --halo: 38% 58% at 50% 56%; --ground: 72% 26% at 50% 80%; }
 
 .head { display: grid; padding: 2.5rem var(--gutter) 0; }
 .head > * { grid-area: 1 / 1; }
@@ -141,6 +141,11 @@
 
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+
+@media (max-width: 1023.98px) {
+  /* the stage runs on under the bottle here, so the halo is placed from the top */
+  .wash { --halo: 80% 19rem at 50% 23rem; --ground: 95% 8rem at 50% 36rem; }
+}
 
 /* ---------- wide screens: one line, everything on one stage ---------- */
 @media (min-width: 1024px) {

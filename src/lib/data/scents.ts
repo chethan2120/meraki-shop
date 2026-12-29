@@ -1,6 +1,6 @@
 import type { Product } from "../types";
 import { imageExists } from "../images";
-import { parseShort } from "../catalog";
+import { byType, parseShort } from "../catalog";
 
 /**
  * The Perfume page's own words: who each perfume suits, and what a note smells like. The notes, the vibe,
@@ -172,5 +172,9 @@ export function bottleCutout(p: Product): string | null {
 const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
 export const countWord = (n: number) => WORDS[n] ?? String(n);
 
-/** The word a perfume goes by in this page's address: MIDNIGHT SAFFRON → "midnight-saffron". */
-export const scentKey = (p: Product) => p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+/** The perfumes as they stand in the line: for her, then for him (then any for everyone). */
+export function lineUp(products: Product[]): Product[] {
+  const all = byType(products, "perfume");
+  const side = (p: Product) => (p.collection === "women" ? 0 : p.collection === "men" ? 1 : 2);
+  return [0, 1, 2].flatMap((n) => all.filter((p) => side(p) === n));
+}

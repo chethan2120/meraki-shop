@@ -23,16 +23,16 @@ export const shopLinks = [
 export const mainNav = [
   { label: "Home", href: "/" },
   { label: "Shop all", href: "/shop", children: shopLinks },
-  { label: "Perfume", href: "/perfume" },
+  // the Perfume page (/perfume) is hidden from here for now; its line-up is in Shop all
   { label: "Why Meraki", href: "/why-miraki" },
   { label: "Bulk orders", href: "/bulk-orders" },
   { label: "Our story", href: "/story" },
   { label: "Visit us", href: "/locations" },
 ];
 
-/** The seven links either side of the mark: four on the left, three on the right before the icons. */
-const navLeft = mainNav.slice(0, 4);
-const navRight = mainNav.slice(4);
+/** The six links either side of the mark: three on the left, three on the right before the icons. */
+const navLeft = mainNav.slice(0, 3);
+const navRight = mainNav.slice(3);
 
 const megaCards = [
   { label: "Perfume for him", href: "/shop?collection=men", img: "/images/editorial/midnight-saffron-far.webp" },
