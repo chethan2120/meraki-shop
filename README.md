@@ -76,10 +76,10 @@ To switch it on:
 
 1. **Google Cloud Console → APIs & Services → OAuth consent screen**: app name "Meraki Blends", support email, logo, and links to `/privacy-policy` and `/terms`. Scopes: only the defaults (`openid`, `email`, `profile`). Publish the app, so any Google account can sign in.
 2. **Credentials → Create credentials → OAuth client ID → Web application**:
-   - **Authorized JavaScript origins:** `https://meraki-frontend-xi.vercel.app`, `http://localhost:3000` and `http://localhost`. Add `https://merakiblends.com` and `https://www.merakiblends.com` when the domain moves.
+   - **Authorized JavaScript origins:** `https://meraki-shop-three.vercel.app`, `http://localhost:3000` and `http://localhost`. Add `https://merakiblends.com` and `https://www.merakiblends.com` when the domain moves.
    - **Authorized redirect URI:** `https://<project-ref>.supabase.co/auth/v1/callback` (for the redirect fallback).
 3. **Supabase → Authentication → Sign In / Providers → Google**: turn it on and paste the client ID and client secret. The secret stays there and nowhere else.
-4. **Supabase → Authentication → URL Configuration**: set the Site URL to the live address and add `https://meraki-frontend-xi.vercel.app/**`, `http://localhost:3000/**` and, later, `https://merakiblends.com/**` to the redirect URLs.
+4. **Supabase → Authentication → URL Configuration**: set the Site URL to the live address and add `https://meraki-shop-three.vercel.app/**`, `http://localhost:3000/**` and, later, `https://merakiblends.com/**` to the redirect URLs.
 5. **Vercel → Settings → Environment Variables**: `NEXT_PUBLIC_GOOGLE_CLIENT_ID` = the client ID, for Production and Preview. Then redeploy. Locally, the same line goes in `.env.local`.
 
 Preview deployments get their own address each time, which Google does not accept as an origin. Test Google on the production address or on localhost.
@@ -115,7 +115,7 @@ Gift hampers are off the website at the client's request. Their home section, sh
 
 ## Deploying (Vercel)
 
-The site deploys to Vercel as a standard Next.js project: no build settings to change. `npm run build` first runs `scripts/scan-images.mjs` (see Pictures below). Most pages are built ahead and served from Vercel's network. The shop and the chat's AI answers run on the server, and `vercel.json` places them in Mumbai (`bom1`), near the store's customers.
+The site is the Vercel project `meraki-shop` (https://meraki-shop-three.vercel.app). Every push to `main` of `chethan2120/meraki-shop` deploys it; there are no build settings to change. `npm run build` first runs `scripts/scan-images.mjs` (see Pictures below). Most pages are built ahead and served from Vercel's network. The shop and the chat's AI answers run on the server, and `vercel.json` places them in Mumbai (`bom1`), near the store's customers.
 
 Settings (Project → Settings → Environment Variables, then redeploy):
 
