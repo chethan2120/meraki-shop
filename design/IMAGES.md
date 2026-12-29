@@ -17,6 +17,7 @@ Paths the site expects:
 | `public/images/families/` | floral, fresh-citrus, gourmand, oud-amber, spicy-resinous |
 | `public/images/hampers/` | meraki-box, wooden-tray, duo-box, duo-card, navy-case |
 | `public/images/editorial/` | atelier, ingredients, women-craft, store, soaps-hero, candles-hero |
+| `public/images/story/` | `founder.webp` (3:4), the founder photo on Our story, supplied by the client |
 
 When Supabase is connected, product photos come from the `image_url` and `image_urls` fields (the "product-images" bucket). Hero slides, tiles and media come from the admin. Remote URLs are always shown.
 

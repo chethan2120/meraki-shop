@@ -287,7 +287,7 @@ function Banners({ saved }: { saved: HomepageMedia }) {
 }
 
 const FILMS = [
-  ["story_video", "Our story", "On the home page and the Our story page."],
+  ["story_video", "Our story", "On the home page."],
   ["why_meraki_video", "Why Meraki", "On the Why Meraki page."],
   ["locations_video", "Locations", "On the Locations page."],
 ] as const;

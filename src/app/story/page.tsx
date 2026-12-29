@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import clsx from "clsx";
-import { getHomepageMedia } from "@/lib/api";
-import { posterFor } from "@/lib/data/site";
 import { PageHero } from "@/components/ui/PageHero";
-import { FilmFrame } from "@/components/ui/FilmFrame";
 import { SmartImage } from "@/components/ui/SmartImage";
 import { Eyebrow } from "@/components/ui/SectionHeading";
 import { SplitText } from "@/components/motion/SplitText";
@@ -33,10 +30,7 @@ const values = [
   { title: "Authenticity", text: "True to you.", image: "/images/values/authenticity-scarlet.webp", alt: "An illustration of a woman unpacking a bottle of Scarlet from its gift box", href: "/product/seductive" },
 ];
 
-export default async function StoryPage() {
-  const media = await getHomepageMedia();
-  const film = media.story_video;
-
+export default function StoryPage() {
   return (
     <>
       <PageHero
@@ -50,10 +44,11 @@ export default async function StoryPage() {
       {/* 01 · The founder */}
       <section className="container-lux py-14 md:py-20">
         <div className="grid gap-16 lg:grid-cols-12 lg:gap-10">
-          <div className="film-cap lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
+          {/* the founder's photo, shown whole (3:4) and never taller than the screen under the header */}
+          <div className="mx-auto w-full max-w-[max(18rem,calc((100svh-var(--header-h)-7rem)*0.75))] lg:sticky lg:top-28 lg:col-span-5 lg:mx-0 lg:self-start">
             <div className="frame-marks">
-              <ImageReveal className="relative aspect-[9/16] w-full overflow-hidden">
-                <FilmFrame video={film} poster={posterFor(film)} alt="A short film about Meraki Blends" className="h-full w-full" />
+              <ImageReveal className="relative aspect-[3/4] w-full overflow-hidden">
+                <SmartImage src="/images/story/founder.webp" alt="Ritika Agrawal, founder of Meraki Blends" sizes="(max-width: 1024px) 92vw, 40vw" quality={90} className="h-full w-full" />
               </ImageReveal>
             </div>
           </div>
