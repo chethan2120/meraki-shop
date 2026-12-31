@@ -154,7 +154,8 @@ function Portal({ email, onSignOut, children }: { email: string; onSignOut: () =
             {menu ? <CloseIcon size={16} /> : <MenuIcon size={16} />} {menu ? "Close" : "Menu"}
           </button>
         </div>
-        <nav id="admin-menu" aria-label="Admin" className={clsx("min-h-0 overflow-y-auto px-3 pb-5 max-lg:max-h-[calc(100dvh-4.5rem)] lg:block lg:flex-1 lg:px-4", !menu && "hidden")}>
+        {/* on a short screen the menu scrolls by itself: the wheel moves it, not the page, and no bar shows */}
+        <nav id="admin-menu" aria-label="Admin" data-lenis-prevent className={clsx("no-scrollbar min-h-0 overflow-y-auto overscroll-contain px-3 pb-5 max-lg:max-h-[calc(100dvh-4.5rem)] lg:block lg:flex-1 lg:px-4", !menu && "hidden")}>
           {NAV.map((g) => (
             <div key={g.title ?? "top"} className="pt-3">
               {g.title && <p className="px-4 pb-1 pt-2 text-[0.6rem] font-semibold uppercase tracking-[0.26em] text-gold-light/80">{g.title}</p>}
