@@ -1,10 +1,11 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import clsx from "clsx";
 import { submitEnquiry } from "@/lib/api";
 import { business, waLink } from "@/lib/data/site";
+import { useShow } from "../motion/useShow";
 import { ArrowRight } from "../ui/Icons";
 import { PreviewNote } from "../ui/PreviewNote";
 
@@ -39,6 +40,8 @@ export function ContactForm({
   const [errors, setErrors] = useState<Errors>({});
   const [touched, setTouched] = useState(false);
   const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const box = useRef<HTMLDivElement>(null);
+  const show = useShow();
 
   const set = (k: keyof Values) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const next = { ...v, [k]: e.target.value };
@@ -60,6 +63,7 @@ export function ContactForm({
     try {
       await submitEnquiry({ source, subject, product: null, name: v.name.trim(), email: v.email.trim(), phone: v.phone.trim(), message: v.message.trim() });
       setState("sent");
+      show(() => box.current, { need: 320, wide: true }); // the thank-you takes the form's place, and the button was at its foot
     } catch {
       setState("failed");
     }
@@ -68,7 +72,7 @@ export function ContactForm({
   const reset = () => { setV(empty); setErrors({}); setTouched(false); setState("idle"); };
 
   return (
-    <div className="relative">
+    <div ref={box} className="relative">
       <AnimatePresence mode="wait" initial={false}>
         {state === "sent" ? (
           <motion.div

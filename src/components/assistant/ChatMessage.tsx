@@ -67,7 +67,7 @@ export function ChatMessage({ m, find, onNavigate }: { m: Msg; find: Find; onNav
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold uppercase tracking-[0.08em] text-ink">{displayName(p)}</p>
                   <p className="truncate text-xs text-muted">{parseShort(p)?.vibe.join(" · ") ?? p.category}</p>
-                  {/* every size with its price (50 ml ₹699 · 100 ml ₹1,399), so a budget answer shows the size that fits */}
+                  {/* every size with its price (50 ml ₹899 · 100 ml ₹1,599), so a budget answer shows the size that fits */}
                   <p className="text-xs tabular-nums text-gold-deep">
                     {hasSizes(p)
                       ? p.size_options.map((o) => `${optionLabel(o, p.size_unit)} ${formatPrice(o.price_aed)}`).join(" · ")

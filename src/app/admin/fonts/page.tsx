@@ -30,7 +30,7 @@ function Editor({ saved }: { saved: FontChoice }) {
       <div className="panel p-6 sm:p-9" style={{ fontFamily: stack(body, "body") }}>
         <p className="text-[0.64rem] font-semibold uppercase tracking-[0.26em] text-muted">Preview</p>
         <p className="mt-5 text-[clamp(2rem,4.5vw,3.4rem)] leading-[1.05]" style={{ fontFamily: stack(heading, "heading") }}>Crafted for the moments <em>you remember</em></p>
-        <p className="mt-5 max-w-xl text-[1.02rem] leading-relaxed text-ink-soft">Perfumes in 100 ml and 50 ml, and minis packs you fill with the scents you choose. ₹1,399 · Cash on delivery · Delivery across India.</p>
+        <p className="mt-5 max-w-xl text-[1.02rem] leading-relaxed text-ink-soft">Perfumes in 100 ml and 50 ml, and minis packs you fill with the scents you choose. ₹1,599 · Cash on delivery · Delivery across India.</p>
         <span className="btn btn-primary mt-7" aria-hidden>Shop all perfumes</span>
       </div>
       <Block title="Choose the fonts">

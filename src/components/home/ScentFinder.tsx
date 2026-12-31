@@ -11,6 +11,7 @@ import { SmartImage } from "../ui/SmartImage";
 import { Eyebrow } from "../ui/SectionHeading";
 import { ArrowRight } from "../ui/Icons";
 import { useReduce } from "../motion/useReduce";
+import { useShow } from "../motion/useShow";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -48,6 +49,8 @@ export function ScentFinder({ perfumes }: { perfumes: Product[] }) {
   const [touched, setTouched] = useState(false);
   const [inView, setInView] = useState(false);
   const ref = useRef<HTMLElement>(null);
+  const bottle = useRef<HTMLDivElement>(null);
+  const show = useShow();
 
   useEffect(() => {
     const el = ref.current;
@@ -76,8 +79,39 @@ export function ScentFinder({ perfumes }: { perfumes: Product[] }) {
   ].filter(([, n]) => (n as string[]).length) as [string, string[]][];
   const familyHref = `/shop?type=perfume&family=${familySlug(p) ?? ""}`;
 
-  const chooseMood = (i: number) => { setTouched(true); setMood(i); setPick(0); };
-  const choosePick = (i: number) => { setTouched(true); setPick(i); };
+  // on a phone the bottle stands under the moods, with the others of its mood below it: bring them into view
+  const toBottle = () => show(() => bottle.current, { need: (bottle.current?.offsetHeight ?? 0) + 170 });
+  const chooseMood = (i: number) => { setTouched(true); setMood(i); setPick(0); toBottle(); };
+  const choosePick = (i: number) => { setTouched(true); setPick(i); toBottle(); };
+
+  /* the other bottles of this mood: right under the bottle on phones and tablets, so the change is seen; under the details on wide screens */
+  const others = (
+    <>
+      <p className="text-[0.6rem] font-semibold uppercase tracking-[0.26em] text-muted">
+        {m.label} · {m.items.length} {m.items.length === 1 ? "perfume" : "perfumes"}
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        {m.items.map((x, i) => (
+          <button
+            key={x.slug}
+            onClick={() => choosePick(i)}
+            aria-label={`Show ${title(x.name)}`}
+            aria-pressed={i === pick}
+            className={clsx(
+              "relative h-16 w-16 overflow-hidden ring-offset-2 transition-[box-shadow,transform] duration-500 hover:-translate-y-0.5",
+              i === pick ? "ring-2" : "ring-1 ring-ink/10",
+            )}
+            style={{ ["--tw-ring-color" as string]: i === pick ? lookFor(x.slug).bow : undefined, ["--tw-ring-offset-color" as string]: look.tint }}
+          >
+            <SmartImage src={x.image_url} alt="" sizes="64px" tone={lookFor(x.slug).tint} className="h-full w-full" />
+          </button>
+        ))}
+        <Link href={familyHref} className="link-lux ml-1 !pb-1 text-[0.62rem]">
+          All {m.label.toLowerCase()} <ArrowRight size={13} />
+        </Link>
+      </div>
+    </>
+  );
 
   return (
     <section
@@ -155,7 +189,7 @@ export function ScentFinder({ perfumes }: { perfumes: Product[] }) {
           </div>
 
           {/* the bottle */}
-          <div className="relative mx-auto w-full min-w-0 max-w-[460px] lg:col-span-4 lg:max-w-none">
+          <div ref={bottle} className="relative mx-auto w-full min-w-0 max-w-[460px] lg:col-span-4 lg:max-w-none">
             <AnimatePresence initial={false}>
               <motion.div
                 key={p.slug}
@@ -208,6 +242,8 @@ export function ScentFinder({ perfumes }: { perfumes: Product[] }) {
             </div>
           </div>
 
+          <div className="mx-auto w-full max-w-[460px] lg:hidden">{others}</div>
+
           {/* the details */}
           <div className="min-w-0 lg:col-span-4 lg:pl-6">
             <AnimatePresence mode="wait" initial={false}>
@@ -246,32 +282,7 @@ export function ScentFinder({ perfumes }: { perfumes: Product[] }) {
               </motion.div>
             </AnimatePresence>
 
-            {/* the other bottles of this mood */}
-            <div className="mt-9">
-              <p className="text-[0.6rem] font-semibold uppercase tracking-[0.26em] text-muted">
-                {m.label} · {m.items.length} {m.items.length === 1 ? "perfume" : "perfumes"}
-              </p>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                {m.items.map((x, i) => (
-                  <button
-                    key={x.slug}
-                    onClick={() => choosePick(i)}
-                    aria-label={`Show ${title(x.name)}`}
-                    aria-pressed={i === pick}
-                    className={clsx(
-                      "relative h-16 w-16 overflow-hidden ring-offset-2 transition-[box-shadow,transform] duration-500 hover:-translate-y-0.5",
-                      i === pick ? "ring-2" : "ring-1 ring-ink/10",
-                    )}
-                    style={{ ["--tw-ring-color" as string]: i === pick ? lookFor(x.slug).bow : undefined, ["--tw-ring-offset-color" as string]: look.tint }}
-                  >
-                    <SmartImage src={x.image_url} alt="" sizes="64px" tone={lookFor(x.slug).tint} className="h-full w-full" />
-                  </button>
-                ))}
-                <Link href={familyHref} className="link-lux ml-1 !pb-1 text-[0.62rem]">
-                  All {m.label.toLowerCase()} <ArrowRight size={13} />
-                </Link>
-              </div>
-            </div>
+            <div className="mt-9 hidden lg:block">{others}</div>
           </div>
         </div>
       </div>

@@ -403,7 +403,7 @@
 /* The round WhatsApp and chat buttons sit over the bottom right corner of the frame (16px in,
    52px wide). The links, the size and price, and the slide controls end before them: the actions
    keep a lane clear on the right, a long row wraps rather than run under a button, and the labels
-   set a little tighter so the usual row ("Shop all perfume · 50 ml · ₹699") stays on one line.
+   set a little tighter so the usual row ("Shop all perfume · 100 ml · ₹1,599") stays on one line.
    This block follows the rules it narrows, so it wins over them. */
 @container scene (max-width: 430px) {
   .actions { column-gap: 1rem; padding-right: 3rem; }

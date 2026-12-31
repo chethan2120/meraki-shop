@@ -86,7 +86,7 @@ Preview deployments get their own address each time, which Google does not accep
 
 ## Sizes, prices and minis packs
 
-- **Perfume:** every perfume comes in 100 ml and 50 ml, and its page opens on 100 ml. The 100 ml price follows the 50 ml price: ₹699 → ₹1,399, ₹799 → ₹1,599, ₹899 → ₹1,799 (`PRICE_100ML` in `products.ts`). `price_aed` holds the 100 ml price and `size_options` both sizes. Shop cards show the 100 ml price and "Also in 50 ml".
+- **Perfume:** every perfume comes in 100 ml and 50 ml, and its page opens on 100 ml. All twelve cost the same: ₹899 for 50 ml and ₹1,599 for 100 ml (`PERFUME_SIZES` in `products.ts`, the client's decision of 31 December 2026). Checkout charges the prices in the store database, and the site shows those, so change a price in Admin → Products (or in the database) as well as here. `price_aed` holds the 100 ml price and `size_options` both sizes. Shop cards show the 100 ml price and "Also in 50 ml".
 - **Minis:** sold only in packs of 4 (₹399), 6 (₹699) and 12 (₹1,199). On a pack's page the buyer chooses its perfumes and may pick one perfume more than once. Buy now asks for the rest until the pack is full. The pack of 12 starts with one of each perfume.
 - **Price filter:** under ₹500, ₹500 to ₹999, ₹1,000 to ₹1,499 and ₹1,500 and over, tested against the listed price.
 - **Home page "Our perfumes":** three lists (Signature, For him, For her) of four perfumes each, with a "See all" link to the shop for the rest. Signature takes the perfumes with `featured_signature` set, for her and for him in turn (`signaturePicks` in `catalog.ts`), so its four show both; search and the account page use the same picks.
@@ -106,6 +106,10 @@ The bottles are the shop's own product photos with the background taken away: `p
 Add to cart keeps the product, size and perfumes chosen for a pack in this browser (`meraki:cart`); prices always come from the live catalogue. A line holds up to 10 and an order up to 20 (the database's limit). Customers sign in to order, and their cart waits for them.
 
 **Paying for several items in one order needs the newer `checkout-create-order` server function**, which is written and tested in the backend project but not deployed yet. The cart asks the store whether it is there (a GET that answers `{ "cart": true }`). Until then a cart with more than one item offers Buy now beside each one and "Order on WhatsApp" for the whole cart. Once the function is deployed, the Checkout button appears by itself; the site needs no change. Such an order is one row: its name lists the items ("OSM (100ml) × 2 + SCARLET (50ml)") and its size reads "3 items".
+
+## Showing the answer to a tap
+
+On a phone, what a button changes is often above or below the screen, and the tap then looks as if it did nothing. `useShow()` (`src/components/motion/useShow.ts`) brings the changed part into view; it moves the page only as far as needed, and not at all when that part is already on screen. It is used by "Who is it for?" and the small line-up on the bottle stage, the moods and small bottles in Find your scent, the home page's perfume tabs and questions, the shop's filters, and the forms whose thank-you or next step takes the form's place. Use it for any new button whose result is elsewhere on the page.
 
 ## Keeping it smooth
 
@@ -174,7 +178,6 @@ Brief part 6 lists these:
 - **Hours:** policy pages give support hours of 10 AM to 6 PM; the store hours are 10 am to 8 pm.
 - **Page descriptions:** some make claims the site doesn't support ("free delivery", "stores across India", "franchise", "organic soaps", "wellness products"). Each one is marked in the code with `// Part 6: claim to confirm with client`.
 - **Product data:** DVYN's notes are mood words, ROYALE has no notes, the Soap Pack of 4 price matches a single bar, and four candles show a weight of 1 g. The site hides the 1 g weights. The Pack of 6 description said "Four"; the site now says "Six".
-- **DVYN 100 ml:** the brief priced it at ₹1,299. With the new 100 ml prices it is ₹1,399, like the other ₹699 perfumes. Confirm.
 - **"Up to 36 hours":** the bar above the header, the home page, the FAQ and the chat say the perfumes are made with fine perfume oils that last up to 36 hours on skin (the client's claim; the FAQ said 8 to 12 hours before). Advertising rules in India expect a claim like this to be backed by a test, so keep a record of one. The number is `lasting.hours` in `src/lib/data/site.ts`.
 - **Minis packs:** confirm that the store can fill a pack with any perfumes the buyer chooses, repeats included.
 - **Single mini:** the "Meraki Perfume Mini" (₹120) is off the site, since minis now come in packs only. Its old address opens the minis.

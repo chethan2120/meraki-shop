@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import clsx from "clsx";
 import { bottleCutout, characterOf, countWord } from "@/lib/data/scents";
 import type { Product } from "@/lib/types";
+import { useShow } from "../motion/useShow";
 import { ArrowLeft, ArrowRight, CloseIcon } from "../ui/Icons";
 import { Buy, BuyFromLine, Facts, Pin, StageIntro, StageTitle, forWhom, groundOf, useLive, type Vars } from "./parts";
 import { useDragSwipe } from "./useDragSwipe";
@@ -81,6 +82,12 @@ export function ScentStage({ perfumes, open, at, onOpen, onClose, onAt, shop }: 
   const wheel = useRef<HTMLDivElement>(null);
 
   useLive(stage);
+  const show = useShow();
+  // phones and tablets: the callouts are a list below the buttons, so go to them
+  const turn = () => {
+    setPerson((v) => !v);
+    show(() => stage.current?.querySelector("[data-facts]"));
+  };
 
   const step = useCallback((by: number) => {
     const next = (((at + by) % n) + n) % n;
@@ -201,7 +208,7 @@ export function ScentStage({ perfumes, open, at, onOpen, onClose, onAt, shop }: 
         </div>
 
         {open && (
-          <Pin person={person} onTurn={() => setPerson((v) => !v)} />
+          <Pin person={person} onTurn={turn} />
         )}
       </div>
 
@@ -240,7 +247,7 @@ export function ScentStage({ perfumes, open, at, onOpen, onClose, onAt, shop }: 
           <li key={x.slug}>
             <button
               type="button"
-              onClick={() => (open ? onOpen(i) : onAt(i))}
+              onClick={() => { if (open) onOpen(i); else { onAt(i); show(() => wheel.current); } }}
               aria-label={x.name}
               aria-pressed={i === at}
               className={clsx("relative block w-full border-b pb-1.5 transition-[opacity,border-color] duration-300", i === at ? "border-ink" : "border-transparent opacity-60")}

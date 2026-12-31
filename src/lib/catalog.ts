@@ -172,7 +172,7 @@ export function sizeLabel(p: Product): string | null {
   return null;
 }
 
-/** The lowest price of any size ("from ₹699"). */
+/** The lowest price of any size ("from ₹899"). */
 export const minPrice = (p: Product) =>
   p.size_options.length ? Math.min(...p.size_options.map((o) => o.price_aed)) : p.price_aed;
 
@@ -180,7 +180,7 @@ export const hasSizes = (p: Product) => p.size_options.length > 1;
 
 /**
  * The price a card shows: that of the size shown first. "From" only when that is also the cheapest
- * size, so the word never hides a cheaper one (a perfume shows its 100 ml price, ₹1,399, and says
+ * size, so the word never hides a cheaper one (a perfume shows its 100 ml price, ₹1,599, and says
  * "Also in 50 ml"; see `otherSizes`).
  */
 export const priceLabel = (p: Product) =>

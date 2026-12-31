@@ -22,6 +22,7 @@ import { Breadcrumb } from "../ui/Breadcrumb";
 import { SplitText } from "../motion/SplitText";
 import { Reveal } from "../motion/Reveal";
 import { useLenis } from "../motion/SmoothScroll";
+import { useShow } from "../motion/useShow";
 import { ChevronDown, CloseIcon, FilterIcon } from "../ui/Icons";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -93,17 +94,19 @@ export function ShopView() {
 
   const list = useMemo(() => sortProducts(filterProducts(products, q), q.sort), [products, q]);
 
-  // a filter or sort chosen from far down the list: glide up to where the results start
+  // a filter or sort chosen from far down the list: glide up to where the results start; on a phone, also down to their first row
   const results = useRef<HTMLDivElement>(null);
   const chose = useRef(false);
+  const show = useShow();
   useEffect(() => {
     if (!chose.current) return;
     chose.current = false;
     const el = results.current;
-    if (!el || el.getBoundingClientRect().top >= 0) return;
+    if (!el) return;
+    if (el.getBoundingClientRect().top >= 0) return show(() => el, { need: 340 });
     if (lenis) lenis.scrollTo(el, { duration: 0.9, force: true });
     else el.scrollIntoView();
-  }, [list, lenis]);
+  }, [list, lenis, show]);
 
   const heading = shopHeading(q);
   const active = GROUPS.flatMap((g) => (q[g.key] as string[]).map((v) => ({ key: g.key, value: v })));

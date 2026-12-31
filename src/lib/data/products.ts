@@ -66,8 +66,6 @@ interface PerfumeSeed {
   for: "women" | "men";
   category: string;
   family: string;
-  /** The 50 ml price. */
-  price: number;
   notes: [string, string, string];
   vibe: string[];
   bestFor: string[];
@@ -94,14 +92,15 @@ function perfumeDescription(p: PerfumeSeed): string {
 }
 
 /**
- * Every perfume comes in 100 ml and 50 ml. The client set the 100 ml prices by the 50 ml price
- * (December 2026): ₹699 → ₹1,399, ₹799 → ₹1,599, ₹899 → ₹1,799.
+ * Every perfume comes in 50 ml and 100 ml, at the same two prices for all twelve (the client, 31 December 2026).
+ * The store database holds the prices checkout charges (lib/storefront.ts), so a change here goes there too.
  */
-const PRICE_100ML: Record<number, number> = { 699: 1399, 799: 1599, 899: 1799 };
+const PERFUME_SIZES: SizeOption[] = [{ ml: 50, price_aed: 899 }, { ml: 100, price_aed: 1599 }];
 
 function perfume(p: PerfumeSeed): Product {
-  const big = PRICE_100ML[p.price];
-  const options: SizeOption[] = big ? [{ ml: 50, price_aed: p.price }, { ml: 100, price_aed: big }] : [];
+  // 100 ml is the size shown first: cards show its price, and a product page opens on it
+  // (price_aed and size_ml describe that size; the page offers every row of size_options).
+  const shown = PERFUME_SIZES[1];
   return make({
     slug: p.slug,
     name: p.name,
@@ -109,12 +108,10 @@ function perfume(p: PerfumeSeed): Product {
     category: p.category,
     family: p.family,
     concentration: "Eau de Parfum",
-    // 100 ml is the size shown first: cards show its price, and a product page opens on it
-    // (price_aed and size_ml describe that size; the page offers every row of size_options).
-    price_aed: big ?? p.price,
-    size_ml: big ? 100 : 50,
+    price_aed: shown.price_aed,
+    size_ml: shown.ml,
     size_unit: "ml",
-    size_options: options,
+    size_options: PERFUME_SIZES.map((o) => ({ ...o })),
     short_description: `Vibe: ${p.vibe.join(" • ")} Best For: ${p.bestFor.join(" • ")}`,
     description: perfumeDescription(p),
     notes_top: list(p.notes[0]),
@@ -125,29 +122,29 @@ function perfume(p: PerfumeSeed): Product {
 }
 
 const perfumes: Product[] = [
-  perfume({ slug: "sunshine-in-a-bottle", name: "DVYN", for: "women", category: "Floral", family: "Floral Fruity", price: 699,
+  perfume({ slug: "sunshine-in-a-bottle", name: "DVYN", for: "women", category: "Floral", family: "Floral Fruity",
     notes: ["Bright", "Playful", "Feminine"], vibe: ["Bright", "Playful", "Feminine"], bestFor: ["Daytime", "Summer", "Beach & vacations"] }),
-  perfume({ slug: "bold-femininity", name: "INTENZA", for: "women", category: "Floral", family: "Floral Amber", price: 899,
+  perfume({ slug: "bold-femininity", name: "INTENZA", for: "women", category: "Floral", family: "Floral Amber",
     notes: ["Lavender", "Orchid", "Vanilla"], vibe: ["Bold", "Sensual", "Elegant"], bestFor: ["Evening", "Fall/Winter", "Special occasions"], signature: true }),
-  perfume({ slug: "shine-without-apology", name: "ROYALE", for: "women", category: "Floral", family: "Royal Floral Fruity", price: 799,
+  perfume({ slug: "shine-without-apology", name: "ROYALE", for: "women", category: "Floral", family: "Royal Floral Fruity",
     notes: ["–", "–", "–"], vibe: ["Glamorous", "Bold", "Playful"], bestFor: ["Evening", "Parties", "Special occasions"], signature: true }),
-  perfume({ slug: "warmth-that-attracts", name: "VELVETT", for: "women", category: "Gourmand", family: "Gourmand Spicy", price: 699,
+  perfume({ slug: "warmth-that-attracts", name: "VELVETT", for: "women", category: "Gourmand", family: "Gourmand Spicy",
     notes: ["Cardamom", "Clary Sage", "Chestnut"], vibe: ["Warm", "Confident", "Modern"], bestFor: ["Evening", "Cooler weather", "Date nights"] }),
-  perfume({ slug: "sweet-comfort", name: "BLISS", for: "women", category: "Gourmand", family: "Rich Gourmand", price: 799,
+  perfume({ slug: "sweet-comfort", name: "BLISS", for: "women", category: "Gourmand", family: "Rich Gourmand",
     notes: ["Whipped Vanilla", "Jasmine", "Caramel"], vibe: ["Sweet", "Playful", "Cozy"], bestFor: ["Daily wear", "Fall/Winter", "Casual outings"], signature: true }),
-  perfume({ slug: "seductive", name: "SCARLET", for: "women", category: "Oud & Amber", family: "Floral amber", price: 699,
+  perfume({ slug: "seductive", name: "SCARLET", for: "women", category: "Oud & Amber", family: "Floral amber",
     notes: ["Pear", "Jasmine", "Vanilla"], vibe: ["Alluring", "Intimate", "Sophisticated"], bestFor: ["Evening", "Fall/Winter", "Date nights"], signature: true }),
-  perfume({ slug: "built-for-the-journey", name: "RYDR", for: "men", category: "Fresh & Citrus", family: "Citrus Woody", price: 799,
+  perfume({ slug: "built-for-the-journey", name: "RYDR", for: "men", category: "Fresh & Citrus", family: "Citrus Woody",
     notes: ["Bergamot", "Aromatic", "Sandalwood"], vibe: ["Fresh", "Energetic", "Adventurous"], bestFor: ["Daily wear", "Spring/Summer", "Outdoors"], signature: true }),
-  perfume({ slug: "for-those-who-explore", name: "VOYAGE", for: "men", category: "Fresh & Citrus", family: "Fresh Woody", price: 699,
+  perfume({ slug: "for-those-who-explore", name: "VOYAGE", for: "men", category: "Fresh & Citrus", family: "Fresh Woody",
     notes: ["Citrus", "Floral", "Woods"], vibe: ["Adventurous", "Balanced", "Refined"], bestFor: ["Daily wear", "Travel", "Spring/Autumn"] }),
-  perfume({ slug: "luxury-in-every-drop", name: "OSM", for: "men", category: "Oud & Amber", family: "Floral Oud", price: 699,
+  perfume({ slug: "luxury-in-every-drop", name: "OSM", for: "men", category: "Oud & Amber", family: "Floral Oud",
     notes: ["Cinnamon", "Rose", "Agarwood"], vibe: ["Luxurious", "Elegant", "Sensual"], bestFor: ["Evening", "Fall/Winter", "Formal occasions"], signature: true }),
-  perfume({ slug: "effortless-elegance", name: "DESIRE", for: "men", category: "Fresh & Citrus", family: "Citrus Floral", price: 699,
+  perfume({ slug: "effortless-elegance", name: "DESIRE", for: "men", category: "Fresh & Citrus", family: "Citrus Floral",
     notes: ["Grapefruit", "Neroli", "Woody"], vibe: ["Fresh", "Elegant", "Radiant"], bestFor: ["Daytime", "Warm weather", "Casual outings"] }),
-  perfume({ slug: "raw-freshness", name: "SAVAGE", for: "men", category: "Spicy & Resinous", family: "Fresh Spicy Woody", price: 899,
+  perfume({ slug: "raw-freshness", name: "SAVAGE", for: "men", category: "Spicy & Resinous", family: "Fresh Spicy Woody",
     notes: ["Bergamot", "Pepper", "Cedar"], vibe: ["Fresh", "Masculine", "Versatile"], bestFor: ["Daily wear", "All seasons", "Day & night"] }),
-  perfume({ slug: "spice-meets-sophistication", name: "MIDNIGHT SAFFRON", for: "men", category: "Spicy & Resinous", family: "Spicy Woody", price: 799,
+  perfume({ slug: "spice-meets-sophistication", name: "MIDNIGHT SAFFRON", for: "men", category: "Spicy & Resinous", family: "Spicy Woody",
     notes: ["Saffron", "Rose", "Raspberry"], vibe: ["Spicy", "Elegant", "Bold"], bestFor: ["Evening", "Cooler seasons", "Special occasions"], signature: true }),
 ];
 

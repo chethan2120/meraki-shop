@@ -44,7 +44,10 @@ export function PerfumeView({ perfumes }: { perfumes: Product[] }) {
     }
     setAt(i);
     setOpen(true);
-  }, []);
+    if (window.scrollY < 1) return;
+    if (lenis) lenis.scrollTo(0, { duration: 0.9, force: true });
+    else window.scrollTo(0, 0);
+  }, [lenis]);
 
   const close = useCallback(() => {
     if (pushed.current) {
@@ -56,11 +59,8 @@ export function PerfumeView({ perfumes }: { perfumes: Product[] }) {
 
   const meet = useCallback((p: Product) => {
     const i = list.current.findIndex((x) => x.slug === p.slug);
-    if (i < 0) return;
-    if (lenis) lenis.scrollTo(0, { duration: 1.1 });
-    else window.scrollTo(0, 0);
-    openAt(i);
-  }, [lenis, openAt]);
+    if (i >= 0) openAt(i);
+  }, [openAt]);
 
   return (
     <>

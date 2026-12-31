@@ -12,6 +12,7 @@ import type { Product } from "@/lib/types";
 import { SmartImage } from "../ui/SmartImage";
 import { SectionHeading } from "../ui/SectionHeading";
 import { Reveal } from "../motion/Reveal";
+import { useShow } from "../motion/useShow";
 
 /** The words a visitor can pick from: the perfumes' own moods, those shared by several first. */
 function moodWords(perfumes: Product[], max = 14): string[] {
@@ -27,6 +28,7 @@ function moodWords(perfumes: Product[], max = 14): string[] {
 export function Characters({ perfumes, onMeet }: { perfumes: Product[]; onMeet: (p: Product) => void }) {
   const words = useMemo(() => moodWords(perfumes), [perfumes]);
   const [mine, setMine] = useState<string[]>([]);
+  const show = useShow();
   const score = (p: Product) => (parseShort(p)?.vibe ?? []).filter((v) => mine.includes(v)).length;
   const best = mine.length ? Math.max(...perfumes.map(score)) : 0;
   const matches = best > 0 ? perfumes.filter((p) => score(p) === best) : [];
@@ -60,7 +62,8 @@ export function Characters({ perfumes, onMeet }: { perfumes: Product[]; onMeet: 
             {matches.length > 0 ? (
               <>
                 {matches.length === 1 ? "One perfume sounds" : `${countWord(matches.length)} perfumes sound`} most like you: <span className="text-ink">{matches.slice(0, 4).map((p) => p.name).join(", ")}{matches.length > 4 ? " and more" : ""}</span>.{" "}
-                <button type="button" onClick={() => setMine([])} className="ulink text-muted hover:text-ink">Clear</button>
+                <button type="button" onClick={() => show(() => document.getElementById(`suits-${matches[0].slug}`), { wide: true })} className="ulink text-ink">{matches.length === 1 ? "See it" : "See them"}</button>{" "}
+                <button type="button" onClick={() => setMine([])} className="ulink ml-2 text-muted hover:text-ink">Clear</button>
               </>
             ) : "Pick up to three."}
           </p>
@@ -93,6 +96,7 @@ function Card({ product: p, dim, onMeet }: { product: Product; dim: boolean; onM
 
   return (
     <article
+      id={`suits-${p.slug}`}
       className={clsx("grid h-full grid-cols-[minmax(0,36%)_minmax(0,1fr)] gap-x-5 gap-y-5 p-5 transition-opacity duration-500 sm:grid-cols-[minmax(0,34%)_minmax(0,1fr)] sm:grid-rows-[1fr_auto] sm:gap-x-7 sm:p-7", dim && "opacity-35 hover:opacity-100 focus-within:opacity-100")}
       style={{ backgroundColor: look.tint }}
     >

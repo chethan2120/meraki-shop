@@ -10,6 +10,7 @@ import { SectionHeading } from "../ui/SectionHeading";
 import { ArrowRight } from "../ui/Icons";
 import { LIFT } from "./timing";
 import { useReduceAtMount } from "@/components/motion/useReduce";
+import { useShow } from "@/components/motion/useShow";
 
 const TABS = [
   { key: "signature", label: "Signature", link: "Shop all perfume", all: "perfumes", href: "/shop?type=perfume" },
@@ -30,6 +31,7 @@ export function PerfumeShowcase({ lists, counts, from }: { lists: Record<TabKey,
   const active = TABS.find((t) => t.key === tab)!;
   const startShown = useReduceAtMount();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const show = useShow();
   const shown = lists[tab].slice(0, SHOWN);
 
   // the arrow keys move between the tabs, as a tab list should
@@ -60,7 +62,7 @@ export function PerfumeShowcase({ lists, counts, from }: { lists: Record<TabKey,
                   aria-selected={tab === t.key}
                   aria-controls="perfume-panel"
                   tabIndex={tab === t.key ? 0 : -1}
-                  onClick={() => setTab(t.key)}
+                  onClick={() => { setTab(t.key); show(() => document.querySelector("#perfume-panel > *")); }} // its first perfumes, on a phone
                   onKeyDown={(e) => onKey(e, i)}
                   className={clsx(
                     "relative pb-3.5 font-display text-[1.35rem] leading-none transition-colors duration-500 sm:text-[1.6rem]",

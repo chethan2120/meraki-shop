@@ -4,6 +4,9 @@
 const nextConfig = {
   // A second build folder can be named for a side-by-side preview; the default stays ".next".
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  // Titles and descriptions always arrive in the page head. Next.js would otherwise send them after the page has started
+  // when the server is slow, and React then sometimes failed to match the shop to its HTML (error #418).
+  htmlLimitedBots: /.*/,
   images: {
     // WebP only: the photos are already WebP, and AVIF encoding made first loads slow.
     formats: ["image/webp"],

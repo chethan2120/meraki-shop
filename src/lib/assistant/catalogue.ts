@@ -79,7 +79,7 @@ export function kindOf(p: Product): string {
   }
 }
 
-/** Sizes with their prices: "50 ml for ₹699 or 100 ml for ₹1,399". */
+/** Sizes with their prices: "50 ml for ₹899 or 100 ml for ₹1,599". */
 export function sizesWithPrices(p: Product): string {
   if (p.size_options.length > 1)
     return joinList(p.size_options.map((o) => `${optionLabel(o, p.size_unit)} for ${formatPrice(o.price_aed)}`), "or");
@@ -211,11 +211,16 @@ export function giftPicks(all: Product[], who: "her" | "him"): Product[] {
   return (marked.length ? marked : byType(all, "perfume").filter((p) => p.collection === want)).slice(0, 3);
 }
 
-/** Products at or under a budget: perfumes first, dearest first. */
+/**
+ * Products at or under a budget: perfumes first, dearest first. Every perfume costs the same, so the signature ones
+ * lead, for her and for him in turn; otherwise all four would be from one collection.
+ */
 export function underBudget(all: Product[], n: number): Product[] {
+  const signature = signaturePicks(all, 24);
+  const turn = (p: Product) => (signature.includes(p) ? signature.indexOf(p) : signature.length);
   return all
     .filter((p) => minPrice(p) <= n)
-    .sort((a, b) => Number(productType(a) !== "perfume") - Number(productType(b) !== "perfume") || minPrice(b) - minPrice(a))
+    .sort((a, b) => Number(productType(a) !== "perfume") - Number(productType(b) !== "perfume") || minPrice(b) - minPrice(a) || turn(a) - turn(b))
     .slice(0, 4);
 }
 

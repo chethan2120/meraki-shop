@@ -121,7 +121,7 @@ function factsOf(p: Product, person: boolean): Fact[] {
 export function Facts({ product: p, person }: { product: Product; person: boolean }) {
   const facts = useMemo(() => factsOf(p, person), [p, person]);
   return (
-    <div key={`${p.slug}-${person}`} className={s.facts}>
+    <div key={`${p.slug}-${person}`} data-facts className={s.facts}>
       {facts.map((f, i) => (
         <div key={f.place + f.name} className={s.fact} data-side={SPOTS[i].side} style={{ "--h": SPOTS[i].h, "--dx": SPOTS[i].dx, "--n": i } as Vars}>
           <span className={s.factIcon}>{f.icon}</span>

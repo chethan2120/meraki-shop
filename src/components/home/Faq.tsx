@@ -8,12 +8,19 @@ import { shippingCopy, useStore } from "@/lib/store";
 import { business, lasting, waLink } from "@/lib/data/site";
 import { SectionHeading } from "../ui/SectionHeading";
 import { Reveal } from "../motion/Reveal";
+import { useShow } from "../motion/useShow";
 import { PinIcon, PhoneIcon, ClockIcon, ArrowUpRight, ArrowRight } from "../ui/Icons";
 
 export function Faq({ index = "08" }: { index?: string }) {
   const { shipping } = useStore();
   const c = shippingCopy(shipping);
   const [open, setOpen] = useState<number | null>(0);
+  const show = useShow();
+  // the answer above closes as this one opens, which can carry the question off the screen: bring it back once both have settled
+  const turn = (i: number) => {
+    setOpen(open === i ? null : i);
+    if (open !== i) show(() => document.getElementById(`faq-q-${i}`)?.closest("li"), { wide: true, wait: 640 });
+  };
 
   const qa = [
     { q: "How long does a Meraki perfume last?", a: `Our perfumes are eau de parfum, made with fine perfume oils, and last up to ${lasting.hours} hours on skin. Spray on the wrists and neck, and don't rub them together.` },
@@ -37,7 +44,7 @@ export function Faq({ index = "08" }: { index?: string }) {
                 <Reveal as="li" key={i} delay={i * 0.04} y={18} className="border-b border-line">
                   <h3>
                     <button
-                      onClick={() => setOpen(isOpen ? null : i)}
+                      onClick={() => turn(i)}
                       aria-expanded={isOpen}
                       aria-controls={`faq-${i}`}
                       id={`faq-q-${i}`}
