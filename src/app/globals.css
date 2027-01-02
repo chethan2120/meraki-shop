@@ -451,6 +451,13 @@ html.lenis body { height: auto; }
 @keyframes develop { from { opacity: 0; } }
 /* "backwards" only: an animation that also holds its end keeps every photo of the page on a layer of its own for good, which makes scrolling heavy */
 .img-develop { animation: develop 1.2s var(--ease-soft) backwards; }
+.img-develop.img-first { animation-duration: 0.35s; } /* the page's first picture: what the visitor came for */
+
+/* The curtain over a page's first picture. In CSS, so it opens as soon as the page is painted: on a slow phone the scripts
+   are ready about two seconds later, and a picture that had already arrived waited for them. */
+@keyframes curtain { from { clip-path: var(--shut, inset(100% 0 0 0)); } to { clip-path: inset(0 0 0 0); } }
+.curtain { animation: curtain var(--open, 1.4s) var(--ease-curtain) var(--wait, 0.1s) backwards; }
+@media (prefers-reduced-motion: reduce) { .curtain { animation: none; } }
 
 /* Safety net (see layout.tsx): if scripts never start, show everything the animations were holding back. */
 html.motion-failsafe [style*="opacity:0"] { opacity: 1 !important; }

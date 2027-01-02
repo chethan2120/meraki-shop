@@ -55,7 +55,7 @@ export function BulkOrders({ index, onPage = false }: { index?: string; onPage?:
             <div aria-hidden className="absolute bottom-0 left-0 right-6 top-6 bg-champagne sm:right-8 sm:top-8" />
             <div className="frame-marks relative">
               <ImageReveal from="right" className="relative aspect-[3/4] overflow-hidden bg-porcelain">
-                <SmartImage src={bulk.image} alt={bulk.imageAlt} sizes="(min-width: 1520px) 620px, (min-width: 1024px) 42vw, 90vw" className="h-full w-full" />
+                <SmartImage src={bulk.image} alt={bulk.imageAlt} sizes="(min-width: 1520px) 660px, (min-width: 1024px) 46vw, 90vw" className="h-full w-full" />
               </ImageReveal>
             </div>
           </div>

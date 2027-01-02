@@ -1,11 +1,11 @@
 "use client";
 
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import clsx from "clsx";
 import type { PageHeroSlide } from "@/lib/types";
 import { ArtImage } from "./ArtImage";
-import { useReduce, useReduceAtMount } from "@/components/motion/useReduce";
+import { useReduce } from "@/components/motion/useReduce";
 
 /** Cycles through the page's pictures; `prev` stays under the newest so a change never shows an empty frame. */
 function useCycle(count: number, interval = 6500) {
@@ -42,17 +42,11 @@ export function CoverPicture({ slides, className }: { slides: PageHeroSlide[]; c
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReduce();
   const { i, prev } = useCycle(slides.length);
-  const startShown = useReduceAtMount();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
   return (
     <div ref={ref} className={clsx("frame-marks", className)}>
-      <motion.div
-        className="relative aspect-[4/3] overflow-hidden bg-champagne sm:aspect-[16/10] lg:aspect-[4/5]"
-        initial={startShown ? false : { clipPath: "inset(100% 0% 0% 0%)" }}
-        animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
-        transition={{ duration: 1.5, delay: 0.3, ease: [0.76, 0, 0.24, 1] }}
-      >
+      <div className="curtain relative aspect-[4/3] overflow-hidden bg-champagne sm:aspect-[16/10] lg:aspect-[4/5]">
         <motion.div className="absolute inset-[-7%_0]" style={reduce ? undefined : { y }}>
           {slides.map((s, n) => (
             <div key={s.image_url + n} aria-hidden={n !== i} {...layer(n, i, prev)}>
@@ -64,7 +58,7 @@ export function CoverPicture({ slides, className }: { slides: PageHeroSlide[]; c
           ))}
         </motion.div>
         {slides.length > 1 && <Ticks count={slides.length} i={i} />}
-      </motion.div>
+      </div>
     </div>
   );
 }
@@ -97,7 +91,6 @@ export function Triptych({ slides, className }: { slides: PageHeroSlide[]; class
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReduce();
   const { i, prev } = useCycle(slides.length);
-  const startShown = useReduceAtMount();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const outer = useTransform(scrollYProgress, [0, 1], [-28, 28]);
   const middle = useTransform(scrollYProgress, [0, 1], [36, -36]);
@@ -105,22 +98,17 @@ export function Triptych({ slides, className }: { slides: PageHeroSlide[]; class
   return (
     <div ref={ref} className={clsx("mx-[var(--gutter)] grid grid-cols-3 gap-2 [--gap:0.5rem] sm:gap-4 sm:[--gap:1rem]", className)}>
       {[0, 1, 2].map((k) => (
-        <Panel key={k} k={k} slides={slides} i={i} prev={prev} own={own} drift={reduce ? undefined : k === 1 ? middle : outer} startShown={startShown} />
+        <Panel key={k} k={k} slides={slides} i={i} prev={prev} own={own} drift={reduce ? undefined : k === 1 ? middle : outer} />
       ))}
     </div>
   );
 }
 
-function Panel({ k, slides, i, prev, own, drift, startShown }: { k: number; slides: PageHeroSlide[]; i: number; prev: number | null; own: boolean; drift?: MotionValue<number>; startShown: boolean }) {
+function Panel({ k, slides, i, prev, own, drift }: { k: number; slides: PageHeroSlide[]; i: number; prev: number | null; own: boolean; drift?: MotionValue<number> }) {
   const count = slides.length;
   return (
     <motion.div style={drift ? { y: drift } : undefined} className={clsx(k === 1 && "translate-y-6 sm:translate-y-10")}>
-      <motion.div
-        className="relative aspect-[2/3] overflow-hidden bg-champagne sm:aspect-[3/4] lg:aspect-square"
-        initial={startShown ? false : { clipPath: "inset(100% 0% 0% 0%)" }}
-        animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
-        transition={{ duration: 1.4, delay: 0.25 + k * 0.14, ease: [0.76, 0, 0.24, 1] }}
-      >
+      <div className="curtain relative aspect-[2/3] overflow-hidden bg-champagne sm:aspect-[3/4] lg:aspect-square" style={{ "--wait": `${0.1 + k * 0.14}s` } as CSSProperties}>
         {own ? (
           // window k shows picture i + k: the 2:1 mid file, cropped from its sides only, so the bottle
           // in its middle stays whole from cap to base; it is drawn about twice as wide as it is tall
@@ -151,7 +139,7 @@ function Panel({ k, slides, i, prev, own, drift, startShown }: { k: number; slid
             ))}
           </div>
         )}
-      </motion.div>
+      </div>
     </motion.div>
   );
 }

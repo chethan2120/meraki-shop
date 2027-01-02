@@ -10,6 +10,7 @@ import { lasting } from "@/lib/data/site";
 import { lookFor } from "@/lib/data/style";
 import type { Product } from "@/lib/types";
 import { BagIcon, CheckIcon, ClockIcon, SparkIcon, UserIcon } from "../ui/Icons";
+import { useChatAside } from "../ui/useChatAside";
 import { WishHeart } from "../shop/WishHeart";
 import s from "./stage.module.css";
 
@@ -147,14 +148,7 @@ export const openingSize = (p: Product) => Math.max(0, p.size_options.findIndex(
 export function Buy({ product: p, sel, onSel, more }: { product: Product; sel: number; onSel: (i: number) => void; more: string | (() => void) }) {
   const { addToCart, openCheckout } = useStore();
   const bar = useRef<HTMLDivElement>(null);
-  // phones and tablets: the floating chat buttons step aside while these buttons are on screen (globals.css)
-  useEffect(() => {
-    const el = bar.current, root = document.documentElement;
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => root.toggleAttribute("data-buying", e.isIntersecting));
-    io.observe(el);
-    return () => { io.disconnect(); root.removeAttribute("data-buying"); };
-  }, []);
+  useChatAside(bar);
   const sized = hasSizes(p);
   const soldOut = p.stock_qty <= 0;
   // 100 ml first, then 50 ml

@@ -16,6 +16,7 @@ npm run build && npm start
 |---|---|
 | `src/lib/data/products.ts` | Sample catalogue: 54 products from the brief. The site shows 15 of them (12 perfumes and 3 minis packs); the 39 soaps and candles are off the website (see below). Field names match the Supabase `products` table. |
 | `src/lib/data/site.ts` | Business facts, shipping settings, coupons, category tiles, homepage media, the bulk-order wording (`bulk`) and the hours a perfume lasts (`lasting`) |
+| `src/lib/data/quiz.ts` | The home page's scent quiz: its questions, the 16 personalities, the perfume each one leads to and the reason given. The reasons name the perfume's notes, so read them again when notes change in the admin. The drawings are in `src/components/home/ScentArt.tsx`. |
 | `src/lib/data/hero.ts` | The home page's five campaign scenes (Scarlet, OSM, Midnight Saffron, RYDR, Bliss). Their words, notes and prices come from the catalogue; their colours and photo crops are set here. The admin can change their words, photos and order, and add scenes (`groundFrom` mixes the background from the photo's edge colour). |
 | `src/lib/content.ts` | What the admin saved for the website (slides, categories, banners, films, page pictures, fonts, product words and photos), checked as it is read |
 | `src/lib/storefront.ts` | Puts the catalogue together: the site's own products, the database's prices and stock, and the admin's changes |
@@ -51,8 +52,10 @@ All three are public by design. Never put the Razorpay key secret, the Supabase 
 
 ### Admin portal (`/admin`)
 
-Overview; Orders and Enquiries; Products & prices, Coupons and Shipping & COD; Home page, Page pictures and Fonts, in the site's design (`src/app/admin`, `src/components/admin`, data in `src/lib/admin.ts`). Sign in with an account listed in the database's `admin_users` table. The database checks that list on every read and save, so the pages hold no secret, and a customer who opens `/admin` sees only a notice.
+Overview; Orders and Enquiries; Products & prices, Coupons, Shipping & COD and Report; Home page, Page pictures and Fonts, in the site's design (`src/app/admin`, `src/components/admin`, data in `src/lib/admin.ts`). Sign in with an account listed in the database's `admin_users` table. The database checks that list on every read and save, so the pages hold no secret, and a customer who opens `/admin` sees only a notice.
 
+- **Overview cards open their page:** To pack and Orders today open Orders on that list (`/admin/orders?show=pack`, `?show=today`), New enquiries opens Enquiries, and Sales opens the report for the month chosen on the card.
+- **Report** (`/admin/reports`) lists sales every day (one month at a time), every week (Monday to Sunday) or every month, twelve at a time. A line opens its orders, and "Download list" saves what is shown as a CSV file. It counts paid and COD orders on the day they were ordered, shipping included, without cancelled and returned ones. The sums are in `src/lib/sales.ts`, and the overview uses the same ones. `listSales` reads every order in steps of 1,000, so old months stay right as the shop grows. Dates follow the clock of the computer the admin uses.
 - A new coupon works in checkout straight away. Its percentage comes off the product price, not shipping.
 - Marking an order cancelled or returned changes only its status: refund it in Razorpay and cancel the parcel in Shiprocket.
 - **Dispatch (Shipping & COD): Automatic or Manual.** Either way, a paid or COD order goes to Shiprocket at once. On Automatic, the server then books the courier, label and pickup itself, and a job every half hour retries orders from the last 14 days that still have no courier. On Manual, the order waits until an admin presses "Book courier" in Orders. The choice is `ship_auto_dispatch` in `site_settings` (none saved means Automatic) and is read by the server functions `_shared/shiprocket.ts` and `shipping-retry`, which live in the old site's repository. Couriers are paid from the Shiprocket wallet, which needs at least ₹100. An order Shiprocket refused shows "Not dispatched" with its reason.
@@ -109,7 +112,7 @@ Add to cart keeps the product, size and perfumes chosen for a pack in this brows
 
 ## Showing the answer to a tap
 
-On a phone, what a button changes is often above or below the screen, and the tap then looks as if it did nothing. `useShow()` (`src/components/motion/useShow.ts`) brings the changed part into view; it moves the page only as far as needed, and not at all when that part is already on screen. It is used by "Who is it for?" and the small line-up on the bottle stage, the moods and small bottles in Find your scent, the home page's perfume tabs and questions, the shop's filters, and the forms whose thank-you or next step takes the form's place. Use it for any new button whose result is elsewhere on the page.
+On a phone, what a button changes is often above or below the screen, and the tap then looks as if it did nothing. `useShow()` (`src/components/motion/useShow.ts`) brings the changed part into view; it moves the page only as far as needed, and not at all when that part is already on screen. It is used by "Who is it for?" and the small line-up on the bottle stage, the scent quiz, the home page's perfume tabs and questions, the shop's filters, and the forms whose thank-you or next step takes the form's place. Use it for any new button whose result is elsewhere on the page.
 
 ## Keeping it smooth
 

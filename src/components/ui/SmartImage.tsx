@@ -48,7 +48,7 @@ export function SmartImage({
           loading={priority ? undefined : loading ?? (ahead ? "eager" : undefined)}
           quality={quality}
           onError={() => setFailed(true)}
-          className={clsx("img-develop object-cover transition-[transform,filter] duration-[1400ms] ease-[var(--ease-lux)]", imgClassName)}
+          className={clsx("img-develop", priority && "img-first", "object-cover transition-[transform,filter] duration-[1400ms] ease-[var(--ease-lux)]", imgClassName)}
         />
       )}
     </div>

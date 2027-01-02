@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import clsx from "clsx";
 import { useStore } from "@/lib/store";
 import { BACKEND_LIVE, GOOGLE_REDIRECT_FLAG, finishGoogleRedirect, requestSignUpCode, signIn, verifySignUp, type Account } from "@/lib/api";
@@ -11,7 +11,7 @@ import { forgotPasswordHref, nextAfterSignIn } from "@/lib/pendingCheckout";
 import type { Profile } from "@/lib/types";
 import { SplitText } from "../motion/SplitText";
 import { Reveal } from "../motion/Reveal";
-import { ImageReveal, Parallax } from "../motion/Parallax";
+import { Parallax } from "../motion/Parallax";
 import { useShow } from "../motion/useShow";
 import { ArtImage } from "../ui/ArtImage";
 import { PreviewNote as BackendPreviewNote } from "../ui/PreviewNote";
@@ -58,9 +58,9 @@ export function AuthShell({ image, wide, alt, plate, children }: { image: string
         <div className="relative lg:col-span-5">
           <div className="lg:sticky lg:top-[7.25rem]">
             <div className="frame-marks">
-              <ImageReveal
-                from="left"
-                className="relative h-[58vw] max-h-[400px] min-h-[220px] overflow-hidden sm:h-[46vw] lg:h-[calc(100svh-13rem)] lg:max-h-[820px] lg:min-h-[520px]"
+              <div
+                style={{ "--shut": "inset(0 100% 0 0)", "--open": "1.1s" } as CSSProperties}
+                className="curtain relative h-[58vw] max-h-[400px] min-h-[220px] overflow-hidden sm:h-[46vw] lg:h-[calc(100svh-13rem)] lg:max-h-[820px] lg:min-h-[520px]"
               >
                 <Parallax speed={0.05} className="absolute inset-0">
                   <div className="relative h-full w-full scale-[1.1] bg-champagne">
@@ -81,7 +81,7 @@ export function AuthShell({ image, wide, alt, plate, children }: { image: string
                   <p className="eyebrow">{plate}</p>
                   <p className="mt-1.5 font-display text-[1.45rem] italic leading-none text-gold-deep sm:text-[1.85rem]">Crafted with soul</p>
                 </div>
-              </ImageReveal>
+              </div>
             </div>
           </div>
         </div>

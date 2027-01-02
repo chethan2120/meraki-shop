@@ -1,0 +1,182 @@
+/* "Find your scent in 3 taps": bright flat grounds, cards to tap, and all the bottles standing below. */
+
+.quiz {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--color-ink);
+}
+.ground { position: absolute; inset: 0; z-index: -1; }
+.body {
+  display: flex;
+  flex-direction: column;
+  padding-top: 2.6rem;
+}
+
+/* ---------- a question ---------- */
+
+/* a fast double tap must not also choose on the panel that comes next, or open the perfume in the answer */
+.ask, .answerWrap { animation: wake 0.35s; }
+@keyframes wake { from, to { pointer-events: none; } }
+
+.small { font-size: 0.98rem; line-height: 1.4; }
+.question {
+  margin-top: 0.55rem;
+  font-family: var(--font-display);
+  font-size: 2.45rem;
+  line-height: 1.04;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.question:focus, .name:focus { outline: none; }
+.steps { display: flex; gap: 0.45rem; margin-top: 1.15rem; }
+.steps i { width: 2.6rem; height: 4px; background: rgb(42 27 20 / 0.16); }
+.steps i[data-on] { background: var(--color-ink); }
+.said { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 1.2rem; margin-top: 1rem; font-size: 0.95rem; }
+.said b { font-weight: 600; }
+.said button { padding: 0.35rem 0; }
+.said button, .more a, .more button { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.28em; text-decoration-color: rgb(42 27 20 / 0.45); }
+.said button:hover, .more a:hover, .more button:hover { text-decoration-color: currentColor; }
+.said button:focus-visible, .more a:focus-visible, .more button:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+
+.pair, .four { display: grid; gap: 0.65rem; margin-top: 1.4rem; }
+.pair { grid-template-columns: 1fr 1fr; }
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 1.05rem 1.1rem;
+  text-align: left;
+  transition: transform 0.5s var(--ease-lux);
+}
+.card:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+.card:active { transform: scale(0.985); }
+.say { position: relative; z-index: 1; display: block; font-family: var(--font-display); font-size: 1.45rem; line-height: 1.12; text-wrap: balance; }
+.sign { position: relative; z-index: 1; display: block; margin-top: 0.3rem; font-size: 0.88rem; line-height: 1.42; }
+.art { position: absolute; transition: transform 0.9s var(--ease-lux); }
+.night { color: #fff; }
+
+.tall { height: 14.6rem; }
+.tall .art { right: -0.9rem; bottom: -1rem; width: 9rem; }
+.whoBottle { position: absolute; left: 50%; bottom: 0.9rem; width: auto; height: 10.4rem; translate: -50% 0; transition: transform 0.9s var(--ease-lux); }
+/* a big pale disc behind each bottle */
+.who::before { content: ""; position: absolute; right: -3.4rem; top: -2.4rem; width: 13rem; height: 13rem; border-radius: 50%; background: rgb(255 255 255 / 0.45); }
+
+.person { min-height: 6.5rem; padding-right: 7.2rem; justify-content: center; }
+.person .say { font-size: 1.22rem; }
+.person .art { right: 0.7rem; top: 50%; width: 5.3rem; translate: 0 -50%; }
+
+/* ---------- the bottles ---------- */
+
+.line {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--half), minmax(0, 1fr));
+  row-gap: 0.55rem;
+  margin-top: 1.5rem;
+  border-bottom: 1px solid rgb(42 27 20 / 0.3);
+}
+.line span { display: flex; justify-content: center; transform-origin: 50% 100%; transition: opacity 0.6s var(--ease-lux), transform 0.6s var(--ease-lux); }
+.line img { width: auto; height: 4.5rem; }
+.line span[data-out] { opacity: 0.14; transform: scale(0.72); }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 3.7rem; font-size: 0.9rem; }
+.count { font-family: var(--font-display); font-style: italic; font-size: 1.15rem; white-space: nowrap; }
+
+/* ---------- the answer ---------- */
+
+.answer { text-align: center; padding-bottom: 1.6rem; }
+.stand { position: relative; display: flex; align-items: flex-end; justify-content: center; height: 18.5rem; }
+.stand::before { content: ""; position: absolute; left: 50%; top: 0; width: 17.6rem; height: 17.6rem; border-radius: 50%; background: var(--glow); translate: -50% 0; }
+.big { position: relative; width: auto; height: 17.4rem; }
+.token { position: absolute; left: calc(50% - 9.4rem); bottom: 0.6rem; width: 5.6rem; rotate: -9deg; }
+.words { margin-top: 1.2rem; }
+.name { margin-top: 0.15rem; font-family: var(--font-display); font-size: 3.7rem; line-height: 0.95; letter-spacing: -0.03em; }
+.long { font-size: 2.75rem; }
+.character { margin-top: 0.5rem; font-family: var(--font-display); font-style: italic; font-size: 1.25rem; line-height: 1.25; }
+.why { margin: 0.7rem auto 0; max-width: 30rem; font-size: 1rem; line-height: 1.58; text-wrap: pretty; }
+.notes { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.45rem; margin-top: 0.95rem; }
+.notes li { padding: 0.38rem 0.8rem; background: #fff; font-size: 0.86rem; }
+.buy { display: grid; gap: 0.5rem; margin-top: 1.1rem; }
+.sizes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.size { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; min-height: 3.1rem; padding: 0 0.9rem; background: rgb(255 255 255 / 0.5); font-size: 0.94rem; white-space: nowrap; transition: background-color 0.3s; }
+.size b { font-family: var(--font-display); font-weight: 400; font-size: 1.2rem; }
+.size:hover { background: rgb(255 255 255 / 0.8); }
+.size[aria-checked="true"], p.size { background: #fff; }
+.size[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--color-ink); }
+.size:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.more { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.3rem 1.4rem; margin-top: 0.9rem; font-size: 0.94rem; }
+.more a, .more button { padding: 0.4rem 0; }
+
+/* ---------- a tablet ---------- */
+
+@media (min-width: 640px) {
+  .body { padding-top: 3.6rem; }
+  .question { font-size: 3.2rem; }
+  .pair, .four { gap: 0.9rem; }
+  .four { grid-template-columns: 1fr 1fr; }
+  .tall { height: 19rem; padding: 1.5rem 1.6rem; }
+  .tall .art { width: 12.5rem; }
+  .tall .say { font-size: 1.9rem; }
+  .whoBottle { height: 14rem; }
+  .who::before { width: 18rem; height: 18rem; }
+  .person { min-height: 9.5rem; }
+  .line { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-top: 2rem; }
+  .line img { height: 5.2rem; }
+  .buy { grid-template-columns: 1fr auto; max-width: 38rem; margin-inline: auto; }
+}
+
+/* ---------- a wide screen: the question at the left, the cards at the right ---------- */
+
+@media (min-width: 1024px) {
+  .body { min-height: 47.5rem; padding-top: 4.3rem; }
+  .ask { flex: 1; display: grid; grid-template-columns: minmax(0, 0.58fr) minmax(0, 1fr); gap: clamp(2rem, 4.6vw, 4.5rem); align-items: start; }
+  .small { font-size: 1.05rem; }
+  .question { margin-top: 1.2rem; font-size: clamp(3rem, 4.5vw, 4.4rem); }
+  .steps { margin-top: 2.1rem; }
+  .steps i { width: 3.4rem; height: 5px; }
+  .said { margin-top: 1.8rem; font-size: 1rem; }
+  .pair, .four { margin-top: 0; gap: 1rem; }
+  .tall { height: 25.6rem; padding: 1.7rem 1.9rem; }
+  .tall .say { font-size: 2.1rem; }
+  .tall .sign { font-size: 1rem; }
+  .tall .art { right: -1.1rem; bottom: -1.3rem; width: 17rem; }
+  .whoBottle { bottom: 2rem; height: 18.6rem; }
+  .who::before { width: 25rem; height: 25rem; right: -7rem; top: -6rem; }
+  .person { height: 12.3rem; padding: 1.4rem 9.4rem 1.4rem 1.6rem; }
+  .person .say { font-size: clamp(1.35rem, 1.75vw, 1.65rem); }
+  .person .sign { font-size: 0.95rem; }
+  .person .art { right: 1.2rem; width: 7.4rem; }
+  .line { margin-top: 2.2rem; }
+  .line img { height: 7.3rem; }
+  .foot { height: 4.3rem; justify-content: flex-start; gap: 1.6rem; font-size: 1rem; } /* clear of the chat buttons at the right */
+  .count { font-size: 1.4rem; }
+
+  .answerWrap { flex: 1; display: grid; align-items: center; padding-bottom: 4.3rem; }
+  .answer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; padding-bottom: 0; text-align: left; }
+  .stand { height: 36.5rem; }
+  .stand::before { width: 33rem; height: 33rem; }
+  .big { height: 34rem; transition: transform 0.9s var(--ease-lux); }
+  .token { left: calc(50% - 17rem); bottom: 1.2rem; width: 10.5rem; }
+  .words { margin-top: 0; }
+  .words .small { font-size: 1.2rem; }
+  .name { margin: 0.5rem 0 0 -0.04em; font-size: clamp(5rem, 7.4vw, 7rem); }
+  .long { font-size: clamp(3.6rem, 5.3vw, 5rem); }
+  .character { margin-top: 1.1rem; font-size: 1.7rem; }
+  .why { margin-inline: 0; margin-top: 0.9rem; font-size: 1.1rem; }
+  .notes { justify-content: flex-start; margin-top: 1.3rem; }
+  .notes li { padding: 0.48rem 0.95rem; font-size: 0.92rem; }
+  .buy { margin: 1.6rem 0 0; }
+  .size { min-height: 3.4rem; padding: 0 1.1rem; }
+  .more { justify-content: flex-start; margin-top: 1.2rem; }
+}
+
+@media (hover: hover) {
+  .card:hover .art { transform: scale(1.05) rotate(5deg); }
+  .card:hover .whoBottle { transform: translateY(-0.35rem); }
+  .stand:hover .big { transform: translateY(-0.4rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .art, .whoBottle, .big, .line span { transition: none; }
+}

@@ -1,11 +1,11 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import clsx from "clsx";
 import type { PageHeroSlide } from "@/lib/types";
 import { ArtImage } from "./ArtImage";
-import { useReduce, useReduceAtMount } from "@/components/motion/useReduce";
+import { useReduce } from "@/components/motion/useReduce";
 
 /**
  * A letterbox band of the page's header pictures. It opens on arrival, drifts with the
@@ -20,7 +20,6 @@ import { useReduce, useReduceAtMount } from "@/components/motion/useReduce";
 export function PanoramaBand({ slides, interval = 6500, plate = false }: { slides: PageHeroSlide[]; interval?: number; plate?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReduce();
-  const startShown = useReduceAtMount();
   const [i, setI] = useState(0);
   const [prev, setPrev] = useState<number | null>(null);
   const [round, setRound] = useState(0); // a pick restarts the timer, so the chosen picture gets its full turn
@@ -48,12 +47,10 @@ export function PanoramaBand({ slides, interval = 6500, plate = false }: { slide
 
   return (
     <div>
-      <motion.div
+      <div
         ref={ref}
-        className="relative mx-[var(--gutter)] aspect-[16/10] overflow-hidden bg-champagne sm:aspect-[2/1] lg:aspect-[3.1/1]"
-        initial={startShown ? false : { clipPath: plate ? "inset(0% 50% 0% 50%)" : "inset(50% 0% 50% 0%)" }}
-        animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
-        transition={{ duration: plate ? 1.7 : 1.5, delay: 0.35, ease: [0.76, 0, 0.24, 1] }}
+        className="curtain relative mx-[var(--gutter)] aspect-[16/10] overflow-hidden bg-champagne sm:aspect-[2/1] lg:aspect-[3.1/1]"
+        style={{ "--shut": plate ? "inset(0 50% 0 50%)" : "inset(50% 0 50% 0)" } as CSSProperties}
       >
         <motion.div className="absolute inset-[-9%_0]" style={reduce ? undefined : { y }}>
           {slides.map((sl, n) => (
@@ -82,7 +79,7 @@ export function PanoramaBand({ slides, interval = 6500, plate = false }: { slide
             ))}
           </div>
         )}
-      </motion.div>
+      </div>
 
       {plate && (
         <div className="mx-[var(--gutter)] flex items-center gap-4 border-b border-line py-3 sm:gap-6">

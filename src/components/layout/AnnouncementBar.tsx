@@ -61,7 +61,7 @@ export function AnnouncementBar() {
       onPointerLeave={() => setPaused(false)}
     >
       <AnimatePresence initial={false}>
-        <motion.p
+        <motion.div
           key={n}
           initial={{ y: "100%", opacity: 0 }}
           animate={{ y: "0%", opacity: 1 }}
@@ -73,7 +73,7 @@ export function AnnouncementBar() {
           <span aria-hidden className="hidden h-px w-6 bg-gold-light/70 sm:block" />
           <span>{line}</span>
           <span aria-hidden className="hidden h-px w-6 bg-gold-light/70 sm:block" />
-        </motion.p>
+        </motion.div>
       </AnimatePresence>
 
       {wide && pick && (
