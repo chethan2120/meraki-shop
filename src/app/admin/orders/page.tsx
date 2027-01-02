@@ -1,11 +1,13 @@
 "use client";
 
 import clsx from "clsx";
-import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useMemo, useState } from "react";
 import {
   AUTO_DISPATCH_DAYS, FULFILMENT, dispatchFailed, listOrders, rupees, runOrderAction, setOrderStatus, toShip, tooOldForAuto, walletEmpty, when,
   type AdminOrder, type Fulfilment, type ShippingAction,
 } from "@/lib/admin";
+import { counts, startOf } from "@/lib/sales";
 import { Badge, Empty, ErrorNote, Input, Loading, PageHead, Toggle, useFlash, useLoad } from "@/components/admin/ui";
 import { PhoneLink } from "@/components/admin/PhoneLink";
 import { Spinner } from "@/components/account/Field";
@@ -14,6 +16,7 @@ const label = (s: Fulfilment) => FULFILMENT.find(([k]) => k === s)?.[1] ?? s;
 
 const FILTERS = [
   { key: "all", label: "All", test: () => true },
+  { key: "today", label: "Today", test: (o: AdminOrder) => counts(o) && new Date(o.created_at) >= startOf("day", new Date()) },
   { key: "pack", label: "To pack", test: toShip },
   { key: "problem", label: "Not dispatched", test: dispatchFailed },
   { key: "transit", label: "On the way", test: (o: AdminOrder) => o.fulfilment_status === "shipped" || o.fulfilment_status === "out_for_delivery" },
@@ -44,19 +47,27 @@ function statusBadge(s: Fulfilment) {
 }
 
 export default function OrdersPage() {
+  return <Suspense fallback={<Loading />}><Orders /></Suspense>;
+}
+
+/** Which orders show is in the address: ?show=pack for a list, ?order=<id> for one order (the overview and the report link here). */
+function Orders() {
+  const params = useSearchParams();
+  const only = params.get("order");
+  const filter = only ? null : FILTERS.find((f) => f.key === params.get("show")) ?? FILTERS[0];
+  const show = (key: string) => window.history.replaceState(null, "", key === "all" ? "/admin/orders" : `/admin/orders?show=${key}`);
+
   const [unpaid, setUnpaid] = useState(false);
-  const { data, setData, error, loading, reload } = useLoad(() => listOrders(unpaid), [unpaid]);
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]["key"]>("all");
+  const { data, setData, error, loading, reload } = useLoad(() => listOrders(unpaid, only), [unpaid, only]);
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(only);
 
   const shown = useMemo(() => {
-    const f = FILTERS.find((x) => x.key === filter)!;
     const q = query.trim().toLowerCase();
-    return (data ?? []).filter(f.test).filter((o) =>
+    return (data ?? []).filter((o) => (filter ? filter.test(o) : o.id === only)).filter((o) =>
       !q || [o.order_number, o.ship_name, o.ship_phone, o.ship_email, o.product_name, o.ship_city, o.awb_code].some((v) => (v ?? "").toLowerCase().includes(q)),
     );
-  }, [data, filter, query]);
+  }, [data, filter, only, query]);
 
   const update = (o: AdminOrder) => setData((l) => l?.map((x) => (x.id === o.id ? o : x)) ?? l);
 
@@ -73,13 +84,20 @@ export default function OrdersPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1">
           {FILTERS.map((f) => (
-            <button key={f.key} onClick={() => setFilter(f.key)} aria-pressed={filter === f.key} className="chip shrink-0 whitespace-nowrap !px-3.5 !py-2">
+            <button key={f.key} onClick={() => show(f.key)} aria-pressed={filter === f} className="chip shrink-0 whitespace-nowrap !px-3.5 !py-2">
               {f.label} <span className="tabular-nums opacity-60">{(data ?? []).filter(f.test).length}</span>
             </button>
           ))}
         </div>
         <Input aria-label="Search orders" placeholder="Name, phone, order no. or AWB" value={query} onChange={(e) => setQuery(e.target.value)} className="w-full sm:w-72 sm:grow" />
       </div>
+
+      {only && (
+        <p className="flex flex-wrap items-center justify-between gap-3 border-l-2 border-gold bg-gold-pale/45 px-5 py-3.5 text-[0.92rem] text-ink">
+          Showing one order from the sales report.
+          <button onClick={() => show("all")} className="btn btn-outline btn-sm">Show all orders</button>
+        </p>
+      )}
 
       <div className="panel px-5">
         <Toggle
@@ -91,7 +109,7 @@ export default function OrdersPage() {
       </div>
 
       {loading && !data ? <Loading label="Loading orders" /> : error ? <ErrorNote error={error} retry={reload} /> : !shown.length ? (
-        <Empty>{query ? `No order matches “${query}”.` : "No orders here yet."}</Empty>
+        <Empty>{query ? `No order matches “${query}”.` : filter?.key === "today" ? "No orders yet today." : filter?.key === "pack" ? "Nothing to pack. Every order is on its way." : "No orders here yet."}</Empty>
       ) : (
         <ul className="space-y-3">
           {shown.map((o) => (

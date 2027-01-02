@@ -1,16 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { dispatchFailed, getShipping, listEnquiries, listOrders, rupees, toShip, walletEmpty, when } from "@/lib/admin";
+import { useState } from "react";
+import { dispatchFailed, getShipping, listEnquiries, listOrders, listSales, rupees, toShip, walletEmpty, when } from "@/lib/admin";
 import { listItems } from "@/lib/adminContent";
 import { displayName } from "@/lib/catalog";
+import { counts, dateKey, groupBy, monthsSince, startOf, sumUp } from "@/lib/sales";
+import { MonthPicker } from "@/components/admin/MonthPicker";
 import { Badge, ErrorNote, Loading, PageHead, Stat, useLoad } from "@/components/admin/ui";
 import { useAdmin } from "@/components/admin/AdminShell";
 import { ArrowRight } from "@/components/ui/Icons";
 
 async function overview() {
-  const [orders, enquiries, products, shipping] = await Promise.all([listOrders(false), listEnquiries(), listItems(), getShipping()]);
-  return { orders, enquiries, products, shipping };
+  const [orders, sales, enquiries, products, shipping] = await Promise.all([listOrders(false), listSales(), listEnquiries(), listItems(), getShipping()]);
+  return { orders, sales: sales.filter(counts), enquiries, products, shipping };
 }
 
 export default function AdminHome() {
@@ -18,19 +21,20 @@ export default function AdminHome() {
   const { data, error, loading, reload } = useLoad(overview);
 
   const now = new Date();
-  const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
-  const live = (data?.orders ?? []).filter((o) => o.fulfilment_status !== "cancelled" && o.fulfilment_status !== "returned");
-  const today = live.filter((o) => new Date(o.created_at).getTime() >= startOfDay);
-  const month = live.filter((o) => new Date(o.created_at).getTime() >= startOfMonth);
+  const [picked, setPicked] = useState<Date | null>(null); // the month on the sales card; none picked is this month
+  const month = picked ?? startOf("month", now);
+  const sales = data?.sales ?? [];
+  const today = sumUp(groupBy("day", sales).get(dateKey(startOf("day", now))) ?? []);
+  const inMonth = sumUp(groupBy("month", sales).get(dateKey(month)) ?? []);
+  const live = (data?.orders ?? []).filter(counts);
   const toPack = live.filter(toShip);
   const stuck = live.filter(dispatchFailed);
-  const codWaiting = live.filter((o) => o.payment_status === "cod" && !o.cod_confirmed_at);
+  const codWaiting = toPack.filter((o) => o.payment_status === "cod" && !o.cod_confirmed_at);
   const newEnquiries = (data?.enquiries ?? []).filter((e) => e.status === "new");
   const low = (data?.products ?? []).filter((p) => p.on && (p.row?.stock_qty ?? 0) <= 5);
 
   const TASKS = [
-    { href: "/admin/orders", title: "Pack and send orders", note: toPack.length ? `${toPack.length} waiting` : "Nothing waiting" },
+    { href: "/admin/orders?show=pack", title: "Pack and send orders", note: toPack.length ? `${toPack.length} waiting` : "Nothing waiting" },
     { href: "/admin/enquiries", title: "Answer customers", note: newEnquiries.length ? `${newEnquiries.length} new` : "All answered" },
     { href: "/admin/products", title: "Change a price or stock", note: "Sizes, prices, sold out" },
     { href: "/admin/products/new", title: "Add a perfume", note: "Photos, notes and price" },
@@ -56,14 +60,21 @@ export default function AdminHome() {
                 <strong>{stuck.length === 1 ? "1 order was not dispatched." : `${stuck.length} orders were not dispatched.`}</strong>{" "}
                 {stuck.some(walletEmpty) ? "Your Shiprocket wallet needs a recharge before a courier can be booked." : "Shiprocket gave a reason for each one."}
               </p>
-              <Link href="/admin/orders" className="btn btn-outline btn-sm">Open orders</Link>
+              <Link href="/admin/orders?show=problem" className="btn btn-outline btn-sm">Open orders</Link>
             </div>
           )}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Stat label="To pack" value={toPack.length} note={codWaiting.length ? `${codWaiting.length} COD to confirm first` : "Paid or COD, not shipped yet"} tone={toPack.length ? "gold" : undefined} />
-            <Stat label="Orders today" value={today.length} note={rupees(today.reduce((s, o) => s + o.amount_paise, 0))} />
-            <Stat label={`Sales in ${now.toLocaleDateString("en-IN", { month: "long" })}`} value={rupees(month.reduce((s, o) => s + o.amount_paise, 0))} note={`${month.length} orders, cancelled left out`} />
-            <Stat label="New enquiries" value={newEnquiries.length} note="Not answered yet" tone={newEnquiries.length ? "alert" : undefined} />
+            <Stat label="To pack" value={toPack.length} note={codWaiting.length ? `${codWaiting.length} COD to confirm first` : "Paid or COD, not shipped yet"} tone={toPack.length ? "gold" : undefined} to="/admin/orders?show=pack" says="Open the orders to pack" />
+            <Stat label="Orders today" value={today.orders} note={rupees(today.total)} to="/admin/orders?show=today" says="Open today's orders" />
+            <Stat
+              label={`Sales in ${month.toLocaleDateString("en-IN", { month: "long" })}`}
+              value={rupees(inMonth.total)}
+              note={`${inMonth.orders} ${inMonth.orders === 1 ? "order" : "orders"}, cancelled left out`}
+              to={`/admin/reports?by=day&at=${dateKey(month)}`}
+              says="Open the sales report for this month"
+              control={<MonthPicker label="Month of sales to show" value={month} months={monthsSince(sales, now)} onChange={setPicked} className="w-full" />}
+            />
+            <Stat label="New enquiries" value={newEnquiries.length} note="Not answered yet" tone={newEnquiries.length ? "alert" : undefined} to="/admin/enquiries" says="Open the new enquiries" />
           </div>
 
           <section aria-labelledby="tasks">

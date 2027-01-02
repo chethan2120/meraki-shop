@@ -8,6 +8,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { BACKEND_LIVE } from "./api";
+import { SALE_COLUMNS, type Sale } from "./sales";
 
 type Backend = typeof import("./meraki-backend");
 let backendModule: Promise<Backend> | null = null;
@@ -120,13 +121,44 @@ export type AdminOrder = {
   dispatch_delayed: boolean | null;
 };
 
-/** The latest 300 orders. Checkouts that were never paid are left out unless asked for. */
-export async function listOrders(includeUnpaid: boolean): Promise<AdminOrder[]> {
-  let q = (await sb()).from("customer_orders").select("*").order("created_at", { ascending: false }).limit(300);
-  if (!includeUnpaid) q = q.in("payment_status", ["paid", "cod"]);
-  const { data, error } = await q;
-  if (error) throw msg(error, "Could not load orders.");
-  return (data ?? []) as AdminOrder[];
+/**
+ * The latest 300 orders, and every older one that is still to be packed, newest first. Checkouts that were never paid
+ * are left out unless asked for. `wanted` is the id of an order that must be in the list, however old it is.
+ */
+export async function listOrders(includeUnpaid: boolean, wanted?: string | null): Promise<AdminOrder[]> {
+  const client = await sb();
+  const orders = () => client.from("customer_orders").select("*");
+  const newest = (q: ReturnType<typeof orders>) => q.order("created_at", { ascending: false });
+  const settled = ["paid", "cod"];
+  const [latest, waiting, one] = await Promise.all([
+    newest(includeUnpaid ? orders() : orders().in("payment_status", settled)).limit(300),
+    newest(orders().in("payment_status", settled).in("fulfilment_status", TO_SHIP)),
+    wanted ? orders().eq("id", wanted) : null,
+  ]);
+  if (latest.error || waiting.error) throw msg(latest.error ?? waiting.error, "Could not load orders.");
+  // an id that is not one (a mistyped address) finds nothing, and the page says so
+  const all = new Map([...latest.data, ...waiting.data, ...(one?.data ?? [])].map((o: AdminOrder) => [o.id, o]));
+  return [...all.values()].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+}
+
+/** Every paid or cash-on-delivery order since the shop opened, newest first, with only what the sales figures need. */
+export async function listSales(): Promise<Sale[]> {
+  const client = await sb();
+  const all: Sale[] = [];
+  // The database hands out at most 1,000 rows at a time. Its count only saves the last, empty request: without one,
+  // this reads on until nothing comes back, so a sum can never quietly miss orders.
+  for (;;) {
+    const { data, error, count } = await client
+      .from("customer_orders")
+      .select(SALE_COLUMNS, { count: "exact" })
+      .in("payment_status", ["paid", "cod"])
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(all.length, all.length + 999);
+    if (error) throw msg(error, "Could not load the sales.");
+    all.push(...((data ?? []) as Sale[]));
+    if (!data?.length || all.length === count) return all;
+  }
 }
 
 /** Paid or COD, and not on its way yet. */

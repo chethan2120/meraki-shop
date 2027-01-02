@@ -1,8 +1,10 @@
 "use client";
 
 import clsx from "clsx";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Spinner } from "../account/Field";
+import { ArrowRight } from "../ui/Icons";
 
 /** The heading of an admin page: a small label, a serif title, one line of help, and its buttons. */
 export function PageHead({ eyebrow, title, help, children }: { eyebrow: string; title: React.ReactNode; help?: React.ReactNode; children?: React.ReactNode }) {
@@ -18,13 +20,25 @@ export function PageHead({ eyebrow, title, help, children }: { eyebrow: string; 
   );
 }
 
-/** A figure on the dashboard. */
-export function Stat({ label, value, note, tone }: { label: string; value: React.ReactNode; note?: React.ReactNode; tone?: "gold" | "alert" }) {
+/**
+ * A figure. With `to`, the whole card opens that page (`says` names it for screen readers); `control` is something
+ * to press inside such a card, like a list of months, and stays above the link.
+ */
+export function Stat({ label, value, note, tone, small, to, says, control }: {
+  label: string; value: React.ReactNode; note?: React.ReactNode; tone?: "gold" | "alert"; small?: boolean; to?: string; says?: string; control?: React.ReactNode;
+}) {
   return (
-    <div className={clsx("panel relative overflow-hidden p-6", tone === "gold" && "bg-gold-pale/45", tone === "alert" && "border-burgundy/30 bg-burgundy-pale/60")}>
-      <p className="field-label">{label}</p>
-      <p className="display mt-4 text-[2.4rem] leading-none tabular-nums">{value}</p>
+    <div
+      className={clsx(
+        "panel group relative flex flex-col", small ? "p-4 sm:p-6" : "p-6", tone === "gold" && "bg-gold-pale/45", tone === "alert" && "border-burgundy/30 bg-burgundy-pale/60",
+        to && "transition-[border-color,box-shadow] duration-300 hover:border-ink hover:shadow-[0_18px_40px_-28px_rgb(42_27_20/0.45)]",
+      )}
+    >
+      {to && <Link href={to} aria-label={says ?? label} className="absolute inset-0" />}
+      <p className="field-label flex items-center justify-between gap-3">{label}{to && <ArrowRight size={15} className="shrink-0 text-gold-deep transition-transform duration-500 group-hover:translate-x-1" />}</p>
+      <p className={clsx("display mt-4 leading-none tabular-nums", small ? "text-[1.55rem] sm:text-[2rem]" : "text-[2.4rem]")}>{value}</p>
       {note && <p className="mt-3 text-[0.82rem] text-muted">{note}</p>}
+      {control && <div className="relative mt-4 w-full">{control}</div>}
     </div>
   );
 }

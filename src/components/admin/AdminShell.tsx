@@ -13,7 +13,7 @@ import { ArrowRight, CloseIcon, MenuIcon } from "../ui/Icons";
 const NAV = [
   { title: null, links: [{ href: "/admin", label: "Overview" }] },
   { title: "Customers", links: [{ href: "/admin/orders", label: "Orders" }, { href: "/admin/enquiries", label: "Enquiries" }] },
-  { title: "Shop", links: [{ href: "/admin/products", label: "Products & prices" }, { href: "/admin/coupons", label: "Coupons" }, { href: "/admin/shipping", label: "Shipping & COD" }] },
+  { title: "Shop", links: [{ href: "/admin/products", label: "Products & prices" }, { href: "/admin/coupons", label: "Coupons" }, { href: "/admin/shipping", label: "Shipping & COD" }, { href: "/admin/reports", label: "Report" }] },
   { title: "Website", links: [{ href: "/admin/home", label: "Home page" }, { href: "/admin/pictures", label: "Page pictures" }, { href: "/admin/fonts", label: "Fonts" }] },
 ];
 const LINKS = NAV.flatMap((g) => g.links);
