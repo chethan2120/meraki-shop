@@ -1,4 +1,11 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 
+/**
+ * `npm run build` puts a fix into Next.js's copy of React (scripts/fix-react-hydration.mjs). The build cache takes files in
+ * node_modules as never changing, and would go on using the React it knew before the fix; so the cache carries that file's mark.
+ */
+const reactMark = () => createHash("sha256").update(readFileSync(new URL("./node_modules/next/dist/compiled/react-dom/cjs/react-dom-client.production.js", import.meta.url))).digest("hex").slice(0, 12);
 
 /** @type {import("next").NextConfig} */
 const nextConfig = {
@@ -17,6 +24,13 @@ const nextConfig = {
     // Supabase storage ("product-images" bucket) will be added here when the backend is connected.
     remotePatterns: [{ protocol: "https", hostname: "**.supabase.co" }],
   },
+  // for builds only: `npm run dev` uses Turbopack, which has no such setting
+  ...(process.env.NODE_ENV === "production" && {
+    webpack(config) {
+      if (config.cache && typeof config.cache === "object") config.cache.version = `${config.cache.version ?? ""}|react-${reactMark()}`;
+      return config;
+    },
+  }),
   async headers() {
     return [
       {

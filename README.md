@@ -126,7 +126,7 @@ Gift hampers are off the website at the client's request. Their home section, sh
 
 ## Deploying (Vercel)
 
-The site is the Vercel project `meraki-shop` (https://meraki-shop-three.vercel.app). Every push to `main` of `chethan2120/meraki-shop` deploys it; there are no build settings to change. `npm run build` first runs `scripts/scan-images.mjs` (see Pictures below). Most pages are built ahead and served from Vercel's network. The shop and the chat's AI answers run on the server, and `vercel.json` places them in Mumbai (`bom1`), near the store's customers.
+The site is the Vercel project `meraki-shop` (https://meraki-shop-three.vercel.app). Every push to `main` of `chethan2120/meraki-shop` deploys it; there are no build settings to change. `npm run build` first runs `scripts/scan-images.mjs` (see Pictures below). It then runs `scripts/fix-react-hydration.mjs`, which puts a fix from a newer React into the copy that Next.js 15 carries (the file says why); delete that script, its part of `prebuild` and the cache lines in `next.config.mjs` after moving to Next.js 16. Most pages are built ahead and served from Vercel's network. The shop and the chat's AI answers run on the server, and `vercel.json` places them in Mumbai (`bom1`), near the store's customers.
 
 Settings (Project → Settings → Environment Variables, then redeploy):
 
