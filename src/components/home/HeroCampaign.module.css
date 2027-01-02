@@ -124,18 +124,15 @@
   bottom: 0;
   transform-origin: 50% 100%;
 }
-/* behind it, the same photograph enlarged and blurred, so its own colours carry past its edges
-   and it melts into the ground without a visible frame */
+/* behind it, a soft picture of the photograph's own edge colours, carried a quarter past it on every side and faded
+   to nothing, so it melts into the ground without a visible frame. The picture is made beforehand
+   (scripts/make-hero-glow.mjs): a live blur here came out as a black box on some graphics cards. */
 .halo {
   width: calc(var(--w) * 1.5);
   left: calc((100cqw - var(--w)) * 0.5 - var(--w) * 0.25);
   bottom: calc(var(--w) / var(--r) * -0.25);
   position: absolute;
-  filter: blur(46px) saturate(1.06);
-  opacity: 0.9;
   pointer-events: none;
-  -webkit-mask-image: radial-gradient(closest-side, #000 58%, transparent 100%);
-  mask-image: radial-gradient(closest-side, #000 58%, transparent 100%);
 }
 .float {
   --fe-x: 6%;

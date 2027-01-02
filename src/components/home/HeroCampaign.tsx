@@ -12,7 +12,6 @@ import s from "./HeroCampaign.module.css";
 
 const DURATION = 7; // seconds each scene stays while the slideshow plays
 const pad = (n: number) => String(n).padStart(2, "0");
-/** One set of sizes for a studio shot and its blurred halo (and one quality, 90), so both use the same file. */
 const FLOAT_SIZES = "(min-width: 1440px) 48vw, (min-width: 1024px) 60vw, (min-width: 640px) 72vw, 94vw";
 type SceneState = "on" | "under" | "off";
 
@@ -265,9 +264,11 @@ function Scene({ scene, index, count, state, first, load }: {
         )}
         {scene.layout === "float" && (
           <>
-            <div aria-hidden className={s.halo}>
-              {load && <Image src={scene.photo.src} alt="" fill sizes={FLOAT_SIZES} quality={90} fetchPriority="low" className={s.img} />}
-            </div>
+            {scene.glow && load && (
+              <div aria-hidden className={s.halo}>
+                <Image src={scene.glow} alt="" fill unoptimized priority={first} className={s.img} />
+              </div>
+            )}
             <div className={clsx(s.photo, s.box, s.float)}>{photo(FLOAT_SIZES)}</div>
           </>
         )}

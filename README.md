@@ -143,6 +143,8 @@ Search engines:
 
 `scripts/scan-images.mjs` lists every picture in `public/` with its width and height in `src/lib/data/available-images.json`. It runs before `dev` and `build`, or with `npm run images`. The site uses the list to skip missing files and to frame pictures by their own shape: product galleries, the Why Meraki craft gallery and the films show whole pictures, so no bottle loses its cap.
 
+The soft light around the bottles in the home page campaign is four small pictures (`public/images/hero/*-glow.webp`). After changing one of those product photos, run `node scripts/make-hero-glow.mjs`.
+
 Shop cards (4:5) show every bottle at one scale, sharp to the card's edges. A square perfume photo fills its card and loses a strip of backdrop at each side; the bottle stands in the middle, so it stays whole. A 3:4 minis photo is shown whole, with the card's cream ground in the narrow bands at its sides. A photo of any other shape is shown whole, with a soft blurred copy of itself filling the space around it.
 
 Pictures go through the Next.js image optimizer as WebP at quality 85 by default, 88 for the wide page pictures and 90 for the hero's bottles, the product gallery and the logo (`images.qualities` in `next.config.mjs` lists them). The product photos are 1080 px, so on phones and high-density laptops the largest ones are drawn up to about 1.5 times their pixels; photos of 2000 px or more would be sharp everywhere. The browser-tab and home-screen icons are `src/app/icon.png` and `src/app/apple-icon.png`, cut from the logo's emblem.

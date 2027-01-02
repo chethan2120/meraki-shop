@@ -45,6 +45,8 @@ export interface HeroScene {
   layout: "cover" | "float" | "prints";
   focus?: { desktop: string; mobile: string };
   photo: ScenePhoto;
+  /** float: the soft light around the website's own photo (scripts/make-hero-glow.mjs); a photo from the admin has only its ground. */
+  glow?: string;
   /** cover: a phone composition of the same photograph (a crop around the bottle), so phones get a sharp, small file. */
   phonePhoto?: ScenePhoto;
   /** prints: a second photograph, shown on wide screens; `crop` keeps its lower part (the box, not the words printed above it). */
@@ -69,6 +71,7 @@ interface PerfumeSeed {
   tone?: HeroScene["tone"];
   focus?: HeroScene["focus"];
   photo: ScenePhoto;
+  glow?: string;
   phonePhoto?: ScenePhoto;
   colors: HeroScene["colors"];
 }
@@ -84,6 +87,7 @@ const perfumeSeeds: PerfumeSeed[] = [
     alt: { label: "Perfume for her", href: "/shop?collection=women" },
     layout: "float",
     photo: { src: "/images/products/seductive-0.webp", w: 1080, h: 1080, alt: "Scarlet eau de parfum among rose petals and warm light" },
+    glow: "/images/hero/seductive-glow.webp",
     colors: {
       ground:
         "radial-gradient(58% 80% at 67% 64%, rgb(128 44 42 / 0.9) 0%, rgb(128 44 42 / 0) 72%), linear-gradient(180deg, #3d0d14 0%, #4b1119 46%, #561820 100%)",
@@ -124,6 +128,7 @@ const perfumeSeeds: PerfumeSeed[] = [
     alt: { label: "Perfume for him", href: "/shop?collection=men" },
     layout: "float",
     photo: { src: "/images/products/spice-meets-sophistication-0.webp", w: 1080, h: 1080, alt: "Midnight Saffron eau de parfum in gold light, smoke curling behind it" },
+    glow: "/images/hero/spice-meets-sophistication-glow.webp",
     colors: {
       ground:
         "radial-gradient(62% 92% at 67% 60%, #040303 0%, #040303 40%, rgb(4 3 3 / 0) 74%), radial-gradient(40% 55% at 70% 18%, rgb(196 150 78 / 0.1) 0%, rgb(196 150 78 / 0) 70%), linear-gradient(90deg, #1f0b11 0%, #14070b 32%, #080405 56%, #040303 100%)",
@@ -142,6 +147,7 @@ const perfumeSeeds: PerfumeSeed[] = [
     alt: { label: "Perfume for him", href: "/shop?collection=men" },
     layout: "float",
     photo: { src: "/images/products/built-for-the-journey-0.webp", w: 1080, h: 1080, alt: "RYDR eau de parfum on earth and moss against deep green" },
+    glow: "/images/hero/built-for-the-journey-glow.webp",
     colors: {
       ground:
         "radial-gradient(60% 86% at 67% 55%, #11281a 0%, rgb(17 40 26 / 0) 72%), linear-gradient(0deg, rgb(86 70 46 / 0.5) 0%, rgb(86 70 46 / 0) 15%), linear-gradient(90deg, #111512 0%, #0d1811 42%, #0c1d12 100%)",
@@ -162,6 +168,7 @@ const perfumeSeeds: PerfumeSeed[] = [
     layout: "float",
     tone: "dark",
     photo: { src: "/images/products/sweet-comfort-0.webp", w: 1080, h: 1080, alt: "Bliss eau de parfum before a swirl of cream, with vanilla pods and curls of caramel" },
+    glow: "/images/hero/sweet-comfort-glow.webp",
     colors: {
       // sampled from the photograph's edges: pale cream at the top left, caramel at the right
       ground:
@@ -279,6 +286,7 @@ export function heroScenes(products: Product[], edits: HeroEdit[] | null = null)
       layout: s.layout,
       focus: s.focus,
       photo: s.photo,
+      glow: s.glow,
       phonePhoto: s.phonePhoto,
       colors: s.colors,
     });
